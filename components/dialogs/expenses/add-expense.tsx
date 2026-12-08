@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 // actions
 import createExpense from "@/actions/expenses/create-expense";
+import BankSelect from "@/components/selects/bank-select";
 import RecipientSelect from "@/components/selects/recipient-select";
 // components
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,7 @@ const formSchema = z.object({
 	company: z.string().min(2, { message: "Minimo 2 caracteres" }),
 	description: z.string(),
 	recipient: z.string().optional(),
+	bank: z.string().nullable().optional(),
 	installments: z
 		.number()
 		.int()
@@ -81,6 +83,7 @@ export default function AddExpenseDialog() {
 			company: "",
 			description: "",
 			recipient: "Eu",
+			bank: null,
 			installments: 1,
 			installments_paid: 0,
 			amount_per_installment: 1,
@@ -134,7 +137,7 @@ export default function AddExpenseDialog() {
 				</Button>
 			</DialogTrigger>
 			<DialogContent
-				className="sm:max-w-[425px]"
+				className="max-h-[90dvh] overflow-y-auto sm:max-w-[425px]"
 				onInteractOutside={() => form.reset()}
 			>
 				<DialogHeader>
@@ -235,6 +238,19 @@ export default function AddExpenseDialog() {
 												value={field.value ?? "Eu"}
 												onChange={field.onChange}
 											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="bank"
+								render={({ field }) => (
+									<FormItem className="grid gap-2">
+										<FormLabel>Banco (opcional)</FormLabel>
+										<FormControl>
+											<BankSelect value={field.value} onChange={field.onChange} />
 										</FormControl>
 										<FormMessage />
 									</FormItem>

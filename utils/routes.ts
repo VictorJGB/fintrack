@@ -71,6 +71,11 @@ export const appLinks: Links[] = [
 		icon: "Users",
 	},
 	{
+		label: "Meus bancos",
+		href: "/banks",
+		icon: "Landmark",
+	},
+	{
 		label: "Relatórios",
 		href: "/reports",
 		icon: "FileText",

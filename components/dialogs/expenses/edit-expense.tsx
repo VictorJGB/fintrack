@@ -42,6 +42,7 @@ import type Expense from "@/interfaces/expense";
 // libs
 import { queryClient } from "@/lib/react-query";
 import { cn } from "@/lib/utils";
+import BankSelect from "@/components/selects/bank-select";
 import RecipientSelect from "@/components/selects/recipient-select";
 
 const formSchema = z.object({
@@ -52,6 +53,7 @@ const formSchema = z.object({
 	company: z.string().min(2, { message: "Minimo 2 caracteres" }),
 	description: z.string(),
 	recipient: z.string().optional(),
+	bank: z.string().nullable().optional(),
 	installments: z
 		.number()
 		.int()
@@ -96,6 +98,7 @@ export default function EditExpenseDialog({ data, handleModalClose }: Props) {
 			company: data.company,
 			description: data.description,
 			recipient: data.recipient,
+			bank: data.bank?._id ?? null,
 			installments: data.installments,
 			installments_paid: data.installments_paid,
 			amount_per_installment: data.amount_per_installment,
@@ -127,7 +130,7 @@ export default function EditExpenseDialog({ data, handleModalClose }: Props) {
 				</Button>
 			</DialogTrigger>
 			<DialogContent
-				className="sm:max-w-[425px]"
+				className="max-h-[90dvh] overflow-y-auto sm:max-w-[425px]"
 				onInteractOutside={handleModalClose}
 			>
 				<DialogHeader>
@@ -230,6 +233,19 @@ export default function EditExpenseDialog({ data, handleModalClose }: Props) {
 												value={field.value}
 												onChange={field.onChange}
 											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="bank"
+								render={({ field }) => (
+									<FormItem className="grid gap-2">
+										<FormLabel>Banco (opcional)</FormLabel>
+										<FormControl>
+											<BankSelect value={field.value} onChange={field.onChange} />
 										</FormControl>
 										<FormMessage />
 									</FormItem>

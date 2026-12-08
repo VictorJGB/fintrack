@@ -39,6 +39,8 @@ import { ptBR } from 'date-fns/locale'
 
 // icons
 import { CalendarIcon, Files, Loader2, PlusCircle } from "lucide-react"
+import type Expense from "@/interfaces/expense";
+import BankSelect from "@/components/selects/bank-select";
 import RecipientSelect from '@/components/selects/recipient-select'
 
 
@@ -47,6 +49,7 @@ const formSchema = z.object({
   company: z.string().min(2, { message: 'Minimo 2 caracteres' }),
   description: z.string(),
   recipient: z.string().optional(),
+  bank: z.string().nullable().optional(),
   installments: z.number().int().min(1, { message: 'No minimo 1 parcela' }).max(12, { 'message': 'Maximo 12 parcelas' }),
   installments_paid: z.number().int().max(12, { 'message': 'Maximo 12 parcelas' }),
   amount_per_installment: z.number().min(1, { message: 'No minimo 1 real por parcela' }),
@@ -54,7 +57,7 @@ const formSchema = z.object({
 })
 
 type DuplicateExpenseDialogProps = {
-  defaultValues: z.infer<typeof formSchema>
+  defaultValues: Omit<z.infer<typeof formSchema>, "bank"> & Pick<Expense, "bank">
 }
 
 export default function DuplicateExpenseDialog({defaultValues}: DuplicateExpenseDialogProps) {
@@ -79,6 +82,7 @@ export default function DuplicateExpenseDialog({defaultValues}: DuplicateExpense
     resolver: zodResolver(formSchema),
     defaultValues: {
       ...defaultValues,
+      bank: defaultValues.bank?._id ?? null,
       date: new Date(defaultValues.date)
     }
   })
@@ -111,7 +115,7 @@ export default function DuplicateExpenseDialog({defaultValues}: DuplicateExpense
           <Files className="size-4 ml-auto" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]" onInteractOutside={() => resetForm()}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[425px]" onInteractOutside={() => resetForm()}>
         <DialogHeader>
           <DialogTitle>Adicionar despesa</DialogTitle>
           <Separator />
@@ -210,6 +214,19 @@ export default function DuplicateExpenseDialog({defaultValues}: DuplicateExpense
                         value={field.value}
                         onChange={field.onChange}
                       />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="bank"
+                render={({ field }) => (
+                  <FormItem className="grid gap-2">
+                    <FormLabel>Banco (opcional)</FormLabel>
+                    <FormControl>
+                      <BankSelect value={field.value} onChange={field.onChange} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
