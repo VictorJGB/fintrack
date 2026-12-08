@@ -109,7 +109,7 @@ export default function GroupedExpensesChart({ className }: Props) {
 										hideLabel
 										formatter={(value, name) => {
 											const amount = formatToBRL(Number(value));
-											const recipient = Capitalize(name.toString());
+											const recipient = Capitalize(String(name ?? ""));
 											return (
 												<span>
 													{recipient}: <strong>{amount}</strong>
@@ -141,8 +141,12 @@ export default function GroupedExpensesChart({ className }: Props) {
 								}}
 							/>
 							<ChartLegend
-								content={<ChartLegendContent nameKey="_id" />}
-								className="-translate-y-2 flex-wrap gap-2 *:basis-1/4 *:justify-center w-full"
+								content={
+									<ChartLegendContent
+										nameKey="_id"
+										className="-translate-y-2 flex-wrap gap-2 *:basis-1/4 *:justify-center w-full"
+									/>
+								}
 							/>
 						</PieChart>
 					</ChartContainer>

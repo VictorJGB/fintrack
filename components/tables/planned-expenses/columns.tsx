@@ -6,7 +6,7 @@ import type PlannedExpense from "@/interfaces/planned-expense";
 // components
 
 // react table
-import { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, StockFeatures } from "@tanstack/react-table";
 
 // icons
 import { ArrowUpDown } from "lucide-react";
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { formatToBRL } from "@/utils/formatters";
 import ActionsDropdownMenu from "./actions-dropdown-menu";
 
-export const columns: ColumnDef<PlannedExpense>[] = [
+export const columns: ColumnDef<StockFeatures, PlannedExpense>[] = [
 	{
 		accessorKey: "description",
 		header: ({ column }) => {

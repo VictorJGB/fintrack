@@ -100,16 +100,22 @@ export default function ExpensesChart({ className }: Props) {
 										className="w-[150px]"
 										nameKey="description"
 										formatter={(value) => {
+											if (typeof value !== "number") return null;
 											return (
 												<div className="flex items-center justify-center gap-2">
 													<strong className="text-destructive">
 														Despesa:{" "}
 													</strong>
-													<span>{formatToBRL(+value)}</span>
+													<span>{formatToBRL(value)}</span>
 												</div>
 											);
 										}}
 										labelFormatter={(value) => {
+											if (
+												typeof value !== "string" &&
+												typeof value !== "number"
+											)
+												return value;
 											return new Date(value).toLocaleDateString("pt-BR", {
 												month: "short",
 												day: "numeric",

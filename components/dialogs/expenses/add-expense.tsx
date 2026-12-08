@@ -44,7 +44,10 @@ import { queryClient } from "@/lib/react-query";
 import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
-	date: z.date({ required_error: "Data é obrigatório" }),
+	date: z.date({
+		error: (issue) =>
+			issue.input === undefined ? "Data é obrigatório" : undefined,
+	}),
 	company: z.string().min(2, { message: "Minimo 2 caracteres" }),
 	description: z.string(),
 	recipient: z.string().optional(),
@@ -173,7 +176,7 @@ export default function AddExpenseDialog() {
 													selected={field.value}
 													onSelect={field.onChange}
 													locale={ptBR}
-													initialFocus
+													autoFocus
 												/>
 											</PopoverContent>
 										</Popover>

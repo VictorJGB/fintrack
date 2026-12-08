@@ -45,7 +45,10 @@ import { cn } from "@/lib/utils";
 import RecipientSelect from "@/components/selects/recipient-select";
 
 const formSchema = z.object({
-	date: z.date({ required_error: "Data é obrigatório" }),
+	date: z.date({
+		error: (issue) =>
+			issue.input === undefined ? "Data é obrigatório" : undefined,
+	}),
 	company: z.string().min(2, { message: "Minimo 2 caracteres" }),
 	description: z.string(),
 	recipient: z.string().optional(),
@@ -166,7 +169,7 @@ export default function EditExpenseDialog({ data, handleModalClose }: Props) {
 													selected={field.value}
 													onSelect={field.onChange}
 													locale={ptBR}
-													initialFocus
+													autoFocus
 												/>
 											</PopoverContent>
 										</Popover>
@@ -223,7 +226,7 @@ export default function EditExpenseDialog({ data, handleModalClose }: Props) {
 									<FormItem className="grid gap-2">
 										<FormLabel>Destinatário</FormLabel>
 										<FormControl>
-											<RecipientSelect 
+											<RecipientSelect
 												value={field.value}
 												onChange={field.onChange}
 											/>
