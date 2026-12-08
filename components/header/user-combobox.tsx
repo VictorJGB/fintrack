@@ -1,6 +1,6 @@
 "use client";
 // libs
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 // icons
 import { Loader2, LogOut, MoreVerticalIcon } from "lucide-react";
 // navigation
@@ -21,24 +21,29 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { queryClient as sharedQueryClient } from "@/lib/react-query";
 import UserInfoDialog from "./user-info-dialog";
 
 export default function UserCombobox() {
 	const [open, setOpen] = useState(false);
-	const { push } = useRouter();
+	const { replace } = useRouter();
+	const client = useQueryClient();
 
 	const { data: user, isLoading } = useQuery({
 		queryKey: ["verify-user"],
-		queryFn: verifyUser,
+		queryFn: () => verifyUser(),
 	});
 
 	// Logout
 	const { mutate, isPending } = useMutation({
 		mutationKey: ["logout"],
 		mutationFn: Logout,
-		onSuccess: () => {
+		onSuccess: ({ revoked }) => {
 			setOpen(false);
-			push("/login");
+			if (!revoked) toast.warning("Sessão encerrada neste navegador. O servidor não confirmou a revogação.");
+			client.clear();
+			sharedQueryClient.clear();
+			replace("/login");
 		},
 		onError: (error) => {
 			toast.error(

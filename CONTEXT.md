@@ -41,7 +41,7 @@ O [package.json](package.json) registra as versões e os intervalos declarados. 
 | `hooks/`, `lib/` e `utils/` | Hooks, configuração auxiliar, utilitários de apresentação e integração com a API. |
 | `public/` | Imagens e modelos de planilha distribuídos pela aplicação. |
 
-Os componentes interativos consultam e alteram dados com TanStack Query. As ações com `"use server"` chamam o [apiFetcher](utils/api.ts), que monta a URL da API e encaminha os cookies da requisição no servidor. A ação de login recebe o cookie `token` da API e o grava no Next.js. Nas páginas internas, o [AuthLayout](components/layouts/auth-layout.tsx) verifica a sessão no cliente com uma ação de servidor e encaminha para `/login` quando a verificação falha. A autorização dos dados depende da API.
+Os componentes interativos consultam e alteram dados com TanStack Query. As ações com `"use server"` usam o [apiFetcher](utils/api.ts) para enviar apenas o cookie de sessão ao backend, sem armazenar as respostas autenticadas em cache. A ação de login grava o cookie `token` por duas horas com `HttpOnly`, `SameSite=Lax` e `Secure` em produção. O layout e as páginas internas consultam a sessão no servidor. Durante o uso, uma sessão inválida redireciona para `/login` e uma falha temporária de verificação preserva a sessão. O logout solicita a revogação ao backend, remove o cookie local e limpa os dados armazenados no cliente.
 
 Despesas mensais podem ser vinculadas a um banco ao cadastrar, editar ou duplicar. A exclusão de um banco desvincula as despesas associadas.
 

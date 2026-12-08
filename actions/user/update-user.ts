@@ -19,12 +19,12 @@ export default async function updateUser({
 	formData,
 }: argsProps): Promise<ResProps> {
 	const response = await apiFetcher(
-		`users/${id}`,
+		`users/${encodeURIComponent(id)}`,
 		{
 			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(formData),
 		},
-		{ enableLog: true },
 	);
 
 	const data = await response.json();

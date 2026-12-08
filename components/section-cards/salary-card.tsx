@@ -12,7 +12,7 @@ export default function SalaryCard() {
 	// user verification
 	const { data: user, isLoading } = useQuery({
 		queryKey: ["verify-user"],
-		queryFn: verifyUser,
+		queryFn: () => verifyUser(),
 	});
 
 	return (

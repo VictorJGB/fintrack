@@ -1,43 +1,31 @@
-"use server";
+import "server-only";
 
-import { headers } from "next/headers";
-
-const ENVIRONMENT = process.env.ENVIRONMENT;
-
-const API_BASE_URL = ENVIRONMENT
-	? process.env.API_URL
-	: process.env.API_DEV_URL;
-
-interface ApiFetcherOptions {
-	enableLog: boolean;
-}
+import { cookies } from "next/headers";
 
 export async function apiFetcher(
-	input: string | URL | globalThis.Request,
+	input: string,
 	init?: RequestInit,
-	options?: ApiFetcherOptions,
 ): Promise<Response> {
-	const url = `${API_BASE_URL}/${input}`;
-	const nextHeaders = await headers();
-	const token = nextHeaders.get("cookie");
+	const apiBaseUrl = process.env.ENVIRONMENT
+		? process.env.API_URL
+		: process.env.API_DEV_URL;
+	if (!apiBaseUrl) throw new Error("Endereço da API indisponível");
 
-	const optionsHeaders: HeadersInit = {
-		...init?.headers,
-		Cookie: token || "",
-		"Access-Control-Allow-Origin": "*",
-		"Access-Control-Allow-Methods": "*",
-	};
-
-	if (options?.enableLog) {
-		console.log("API Fetcher URL:", url);
-		console.log("API Fetcher Options:", optionsHeaders);
+	const base = new URL(`${apiBaseUrl.replace(/\/+$/, "")}/`);
+	const url = new URL(input, base);
+	if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {
+		throw new Error("Rota da API inválida");
 	}
 
-	const response = await fetch(url, {
-		...init,
-		credentials: "include",
-		headers: optionsHeaders,
-	});
+	const token = (await cookies()).get("token")?.value;
+	const headers = new Headers(init?.headers);
+	headers.delete("Cookie");
+	if (token) headers.set("Cookie", `token=${encodeURIComponent(token)}`);
 
-	return response;
+	return fetch(url, {
+		...init,
+		headers,
+		cache: "no-store",
+		redirect: "error",
+	});
 }

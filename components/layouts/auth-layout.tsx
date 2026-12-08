@@ -1,40 +1,36 @@
 "use client";
 
-// context
-// react-query
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-// types
 import { type ReactNode, useEffect } from "react";
 import { toast } from "sonner";
-import Logout from "@/actions/user/logout";
-// actions
 import verifyUser from "@/actions/user/verify-user";
+import { queryClient as sharedQueryClient } from "@/lib/react-query";
 
-interface Props {
-	children: ReactNode;
-}
-
-export default function AuthLayout({ children }: Props) {
-	const { push } = useRouter();
-
-	// user verification
-	const { error } = useQuery({
+export default function AuthLayout({ children }: { children: ReactNode }) {
+	const { replace } = useRouter();
+	const client = useQueryClient();
+	const { data, isError } = useQuery({
 		queryKey: ["verify-user"],
-		queryFn: verifyUser,
-	});
-
-	const { mutate } = useMutation({
-		mutationFn: Logout,
-		onSettled: () => push("/login"),
+		queryFn: () => verifyUser(),
+		refetchInterval: 60_000,
 	});
 
 	useEffect(() => {
-		if (error) {
-			toast.error(error?.message || "Usuário não identificado!");
-			mutate();
+		if (data === null) {
+			client.clear();
+			sharedQueryClient.clear();
+			replace("/login");
 		}
-	}, [error, mutate]);
+	}, [client, data, replace]);
 
+	useEffect(() => {
+		if (isError)
+			toast.error(
+				"Não foi possível verificar a sessão. Tente novamente em instantes.",
+			);
+	}, [isError]);
+
+	if (data === null) return null;
 	return <div className="size-full">{children}</div>;
 }

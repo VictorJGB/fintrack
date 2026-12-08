@@ -1,17 +1,25 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { apiFetcher } from "@/utils/api";
 
 export default async function Logout() {
-	const response = await apiFetcher("users/auth/logout", {
-		method: "POST",
-	});
+	const store = await cookies();
+	let revoked = true;
 
-	const { message } = await response.json();
-
-	if (!response.ok) {
-		throw new Error(message);
+	try {
+		if (store.has("token")) {
+			const response = await apiFetcher("users/auth/logout", {
+				method: "POST",
+				signal: AbortSignal.timeout(5000),
+			});
+			revoked = response.ok;
+		}
+	} catch {
+		revoked = false;
+	} finally {
+		store.delete("token");
 	}
 
-	return message;
+	return { revoked };
 }
