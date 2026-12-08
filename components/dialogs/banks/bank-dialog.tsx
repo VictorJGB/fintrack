@@ -33,13 +33,26 @@ function normalize(value: string) {
 		.trim();
 }
 
-export default function BankDialog({ bank }: { bank?: Bank }) {
-	const [open, setOpen] = useState(false);
+type Props = {
+	bank?: Bank;
+	editOpen?: boolean;
+	onEditOpenChange?: (open: boolean) => void;
+	onCloseAutoFocus?: (event: Event) => void;
+};
+
+export default function BankDialog({
+	bank,
+	editOpen,
+	onEditOpenChange,
+	onCloseAutoFocus,
+}: Props) {
+	const [addOpen, setAddOpen] = useState(false);
+	const open = editOpen ?? addOpen;
 	const [search, setSearch] = useState("");
 	const [selected, setSelected] = useState("");
-	const [name, setName] = useState("");
-	const [nickname, setNickname] = useState("");
-	const [cnpj, setCnpj] = useState("");
+	const [name, setName] = useState(bank?.legal_name ?? "");
+	const [nickname, setNickname] = useState(bank?.nickname ?? "");
+	const [cnpj, setCnpj] = useState(bank?.cnpj ?? "");
 	const client = useQueryClient();
 	const directory = useQuery({
 		queryKey: ["bank-directory"],
@@ -75,7 +88,7 @@ export default function BankDialog({ bank }: { bank?: Bank }) {
 			toast.success(message);
 			client.invalidateQueries({ queryKey: ["banks"] });
 			client.invalidateQueries({ queryKey: ["expenses"] });
-			setOpen(false);
+			changeOpen(false);
 		},
 		onError: (error) => toast.error(error.message),
 	});
@@ -88,20 +101,21 @@ export default function BankDialog({ bank }: { bank?: Bank }) {
 			setSearch("");
 			setSelected("");
 		}
-		setOpen(next);
+		if (onEditOpenChange) onEditOpenChange(next);
+		else setAddOpen(next);
 	}
 
 	return (
 		<Dialog open={open} onOpenChange={changeOpen}>
-			<DialogTrigger asChild>
-				<Button
-					variant={bank ? "outline" : "default"}
-					size={bank ? "sm" : "default"}
-				>
-					{bank ? "Editar" : "Adicionar banco"}
-				</Button>
-			</DialogTrigger>
-			<DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[500px]">
+			{!bank && (
+				<DialogTrigger asChild>
+					<Button>Adicionar banco</Button>
+				</DialogTrigger>
+			)}
+			<DialogContent
+				className="max-h-[90dvh] overflow-y-auto sm:max-w-[500px]"
+				onCloseAutoFocus={onCloseAutoFocus}
+			>
 				<DialogHeader>
 					<DialogTitle>{bank ? "Editar banco" : "Adicionar banco"}</DialogTitle>
 					<DialogDescription>

@@ -1,75 +1,16 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef, StockFeatures } from "@tanstack/react-table";
 import { useState } from "react";
-import { toast } from "sonner";
-import { deleteBank, getBanks } from "@/actions/banks";
+import { getBanks } from "@/actions/banks";
 import BankDialog from "@/components/dialogs/banks/bank-dialog";
 import SearchInput from "@/components/search-input";
-import { Button } from "@/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "@/components/ui/dialog";
 import useDebounce from "@/hooks/use-debounce";
 import type Bank from "@/interfaces/bank";
 import { DataTable } from "../data-table";
 import TableSkeleton from "../table-skeleton";
-
-function DeleteBankDialog({ bank }: { bank: Bank }) {
-	const [open, setOpen] = useState(false);
-	const client = useQueryClient();
-	const mutation = useMutation({
-		mutationFn: () => deleteBank(bank._id),
-		onSuccess: ({ message }) => {
-			toast.success(message);
-			client.invalidateQueries({ queryKey: ["banks"] });
-			client.invalidateQueries({ queryKey: ["expenses"] });
-			setOpen(false);
-		},
-		onError: (error) => toast.error(error.message),
-	});
-
-	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogTrigger asChild>
-				<Button variant="destructive" size="sm">
-					Excluir
-				</Button>
-			</DialogTrigger>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle>Excluir {bank.nickname || bank.legal_name}?</DialogTitle>
-					<DialogDescription>
-						As despesas vinculadas serão mantidas e ficarão sem banco.
-					</DialogDescription>
-				</DialogHeader>
-				<DialogFooter>
-					<Button
-						variant="outline"
-						onClick={() => setOpen(false)}
-						disabled={mutation.isPending}
-					>
-						Cancelar
-					</Button>
-					<Button
-						variant="destructive"
-						onClick={() => mutation.mutate()}
-						disabled={mutation.isPending}
-					>
-						{mutation.isPending ? "Excluindo..." : "Excluir banco"}
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
-	);
-}
+import BankActionsDropdownMenu from "./actions-dropdown-menu";
 
 const columns: ColumnDef<StockFeatures, Bank>[] = [
 	{ accessorKey: "legal_name", header: "Banco" },
@@ -94,12 +35,7 @@ const columns: ColumnDef<StockFeatures, Bank>[] = [
 	{
 		id: "actions",
 		header: "Ações",
-		cell: ({ row }) => (
-			<div className="flex gap-2">
-				<BankDialog bank={row.original} />
-				<DeleteBankDialog bank={row.original} />
-			</div>
-		),
+		cell: ({ row }) => <BankActionsDropdownMenu bank={row.original} />,
 	},
 ];
 
