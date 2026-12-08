@@ -23,28 +23,25 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from "../ui/form";
 
 // actions
 
-import { useMutation } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 // icons
 import Login from "@/actions/user/login";
+import { queryClient as sharedQueryClient } from "@/lib/react-query";
 
 const formSchema = z.object({
 	email: z.string().email({
 		message: "O texto precisa estar no formato de email",
 	}),
-	password: z.string().min(2, {
-		message: "Senha precisa ser de no minimo 2 caracteres",
-	}),
+	password: z.string().min(1, { message: "Informe a senha" }).max(1024),
 });
 export default function LoginForm({
 	className,
 	...props
 }: React.ComponentPropsWithoutRef<"div">) {
 	const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-	const { mutate, isPending } = useMutation({
-		mutationKey: ["login"],
-		mutationFn: Login,
-	});
+	const [isPending, startTransition] = useTransition();
+	const client = useQueryClient();
 	const { replace } = useRouter();
 
 	const form = useForm<z.infer<typeof formSchema>>({
@@ -57,17 +54,22 @@ export default function LoginForm({
 
 	const toggleVisibility = () => setIsPasswordVisible(!isPasswordVisible);
 
-	async function onSubmit(values: z.infer<typeof formSchema>) {
-		mutate(values, {
-			onSuccess: () => {
-				toast.success("Usuario autenticado com sucesso!");
+	function onSubmit(values: z.infer<typeof formSchema>) {
+		startTransition(async () => {
+			try {
+				const result = await Login(values);
+				if (!result.ok) {
+					toast.error(result.message);
+					return;
+				}
+				form.reset();
+				client.clear();
+				sharedQueryClient.clear();
+				toast.success("Usuário autenticado com sucesso!");
 				replace("/");
-			},
-			onError: (err) => {
-				toast.error("Erro de Login", {
-					description: err.message,
-				});
-			},
+			} catch {
+				toast.error("Serviço de autenticação indisponível");
+			}
 		});
 	}
 
@@ -92,7 +94,7 @@ export default function LoginForm({
 										<FormItem className="grid gap-2">
 											<FormLabel>Email</FormLabel>
 											<FormControl>
-												<Input type="email" required {...field} />
+												<Input type="email" autoComplete="username" required {...field} />
 											</FormControl>
 										</FormItem>
 									)}
@@ -109,6 +111,7 @@ export default function LoginForm({
 												<div className="w-full flex items-center justify-between relative">
 													<Input
 														type={isPasswordVisible ? "text" : "password"}
+														autoComplete="current-password"
 														required
 														{...field}
 													/>

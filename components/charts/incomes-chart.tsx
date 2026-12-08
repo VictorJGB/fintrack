@@ -99,16 +99,22 @@ export default function IncomesChart() {
 										className="w-[150px]"
 										nameKey="description"
 										formatter={(value) => {
+											if (typeof value !== "number") return null;
 											return (
 												<div className="flex items-center justify-center gap-2">
 													<strong className="text-primary">
 														Recebimento:{" "}
 													</strong>
-													<span>{formatToBRL(+value)}</span>
+													<span>{formatToBRL(value)}</span>
 												</div>
 											);
 										}}
 										labelFormatter={(value) => {
+											if (
+												typeof value !== "string" &&
+												typeof value !== "number"
+											)
+												return value;
 											return new Date(value).toLocaleDateString("pt-BR", {
 												month: "short",
 												day: "numeric",

@@ -43,7 +43,7 @@ import { queryClient } from "@/lib/react-query";
 import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
-	date: z.date({ required_error: "Data é obrigatório" }),
+	date: z.date({ error: (issue) => issue.input === undefined ? "Data é obrigatório" : undefined }),
 	source: z.string().min(2, { message: "Minimo 2 caracteres" }),
 	amount: z.number().min(1, { message: "Mínimo R$1 reais" }),
 });
@@ -131,7 +131,7 @@ export default function AddIncomeDialog() {
 													selected={field.value}
 													onSelect={field.onChange}
 													locale={ptBR}
-													initialFocus
+													autoFocus
 												/>
 											</PopoverContent>
 										</Popover>

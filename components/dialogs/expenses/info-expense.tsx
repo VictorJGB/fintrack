@@ -29,6 +29,7 @@ export default function InfoExpenseDialog({ data }: Props) {
 	const infos = [
 		{ label: "Empresa", value: data.company },
 		{ label: "Descrição", value: data.description || "Sem descrição" },
+		{ label: "Banco", value: data.bank?.nickname || data.bank?.legal_name || "Sem banco" },
 		{ label: "Destinatário", value: data.recipient || "Sem destinatário" },
 		{
 			label: "Parcela(s)",

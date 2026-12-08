@@ -2,17 +2,13 @@
 
 // react table
 import {
-	ColumnDef,
-	ColumnFiltersState,
+	type ColumnDef,
 	flexRender,
-	getCoreRowModel,
-	getFilteredRowModel,
-	getPaginationRowModel,
-	getSortedRowModel,
-	SortingState,
-	useReactTable,
+	type RowData,
+	type StockFeatures,
+	stockFeatures,
+	useTable,
 } from "@tanstack/react-table";
-import { useState } from "react";
 
 // components
 import {
@@ -25,8 +21,8 @@ import {
 } from "@/components/ui/table";
 import TablePagination from "./table-pagination";
 
-interface DataTableProps<TData, TValue> {
-	columns: ColumnDef<TData, TValue>[];
+interface DataTableProps<TData extends RowData> {
+	columns: ColumnDef<StockFeatures, TData>[];
 	data: TData[];
 	pageCount: number;
 	page: number;
@@ -34,30 +30,18 @@ interface DataTableProps<TData, TValue> {
 	lastPage: number;
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends RowData>({
 	columns,
 	data,
 	pageCount,
 	page,
 	firstPage,
 	lastPage,
-}: DataTableProps<TData, TValue>) {
-	const [sorting, setSorting] = useState<SortingState>([]);
-	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-
-	const table = useReactTable({
+}: DataTableProps<TData>) {
+	const table = useTable({
+		features: stockFeatures,
 		data,
 		columns,
-		getCoreRowModel: getCoreRowModel(),
-		getPaginationRowModel: getPaginationRowModel(),
-		onSortingChange: setSorting,
-		getSortedRowModel: getSortedRowModel(),
-		onColumnFiltersChange: setColumnFilters,
-		getFilteredRowModel: getFilteredRowModel(),
-		state: {
-			sorting,
-			columnFilters,
-		},
 	});
 
 	return (

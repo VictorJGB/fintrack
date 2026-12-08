@@ -41,7 +41,10 @@ import { cn } from "@/lib/utils";
 const formSchema = z.object({
 	report: z.enum(["expenses", "incomes", "summary"]),
 	initial_date: z.date().optional(),
-	final_date: z.date({ required_error: "Data é obrigatório" }),
+	final_date: z.date({
+		error: (issue) =>
+			issue.input === undefined ? "Data é obrigatório" : undefined,
+	}),
 });
 
 function downloadPDF(blob: Blob | undefined, filename: string | undefined) {
@@ -169,7 +172,7 @@ export default function ReportsForm() {
 												selected={field.value}
 												onSelect={field.onChange}
 												locale={ptBR}
-												initialFocus
+												autoFocus
 											/>
 										</PopoverContent>
 									</Popover>
@@ -210,7 +213,7 @@ export default function ReportsForm() {
 												selected={field.value}
 												onSelect={field.onChange}
 												locale={ptBR}
-												initialFocus
+												autoFocus
 											/>
 										</PopoverContent>
 									</Popover>

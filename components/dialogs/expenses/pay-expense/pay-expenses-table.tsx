@@ -104,7 +104,7 @@ export default function PayExpensesTable({ handleDialogClose }: Props) {
 	}
 
 	function handleUpdateExpenses() {
-		mutate(state);
+		mutate(state.map(({ _id, installments_paid }) => ({ _id, installments_paid })));
 	}
 
 	if (isLoading && state.length === 0) return <TableSkeleton rowsNumber={10} />;

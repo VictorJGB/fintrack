@@ -26,7 +26,7 @@ const incomesPerPage = "";
 export default function BalanceCard() {
 	const { data: user } = useQuery({
 		queryKey: ["verify-user"],
-		queryFn: verifyUser,
+		queryFn: () => verifyUser(),
 	});
 
   const data = useQueries({

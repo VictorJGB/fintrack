@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/session";
 // components
 import { AppSidebar } from "@/components/app-sidebar";
 import MainSidebarHeader from "@/components/header/sidebar/main-sidebar-header";
@@ -8,7 +9,8 @@ type Props = {
 	children: React.ReactNode;
 };
 
-export default function ProtectedLayout({ children }: Readonly<Props>) {
+export default async function ProtectedLayout({ children }: Readonly<Props>) {
+	await requireSession();
 	return (
 		<AuthLayout>
 			<SidebarProvider>

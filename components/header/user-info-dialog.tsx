@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 // icons
 import { CheckCircle2, Info, Loader2, Pencil } from "lucide-react";
 import { type Dispatch, type SetStateAction, useState } from "react";
@@ -21,8 +21,6 @@ import {
 } from "@/components/ui/dialog";
 // types
 import type User from "@/interfaces/user";
-// libs
-import { queryClient } from "@/lib/react-query";
 // utils
 import { formatToBRL } from "@/utils/formatters";
 import {
@@ -53,6 +51,7 @@ export default function UserInfoDialog({
 	triggerClassname,
 	setIsParentOpen,
 }: Props) {
+	const queryClient = useQueryClient();
 	const [isEditing, setIsEditing] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({
@@ -60,7 +59,7 @@ export default function UserInfoDialog({
 		mutationFn: updateUser,
 		onSuccess: () => {
 			toast.success("Usuário atualizado com sucesso!");
-			queryClient.invalidateQueries({ queryKey: ["user", user._id] });
+			queryClient.invalidateQueries({ queryKey: ["verify-user"] });
 			setIsEditing(false);
 		},
 		onError: (error: Error) => {

@@ -1,6 +1,6 @@
 "use server";
 
-import type Expense from "@/interfaces/expense";
+import type { ExpenseInput } from "@/interfaces/expense";
 // utils
 import { apiFetcher } from "@/utils/api";
 
@@ -10,7 +10,7 @@ interface ResProps {
 }
 
 export default async function createExpense(
-	formData: Omit<Expense, "_id">,
+	formData: ExpenseInput,
 ): Promise<ResProps> {
 	const response = await apiFetcher("expenses", {
 		method: "POST",

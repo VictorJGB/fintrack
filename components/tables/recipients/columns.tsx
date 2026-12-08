@@ -1,7 +1,7 @@
 "use client";
 
 // react table
-import { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, StockFeatures } from "@tanstack/react-table";
 
 // icons
 import { ArrowUpDown } from "lucide-react";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import type Recipient from "@/interfaces/recipients";
 import RecipientActionsDropdownMenu from "./actions-dropdown-menu";
 
-export const columns: ColumnDef<Recipient>[] = [
+export const columns: ColumnDef<StockFeatures, Recipient>[] = [
 	{
 		accessorKey: "name",
 		header: ({ column }) => {

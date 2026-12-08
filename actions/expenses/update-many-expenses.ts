@@ -10,7 +10,7 @@ interface ResProps {
 }
 
 export default async function updateManyExpenses(
-	formData: Expense[],
+	formData: Pick<Expense, "_id" | "installments_paid">[],
 ): Promise<ResProps> {
 	const response = await apiFetcher("expenses", {
 		method: "PATCH",

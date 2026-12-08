@@ -1,6 +1,6 @@
 "use server";
 
-import type Expense from "@/interfaces/expense";
+import type { ExpenseInput } from "@/interfaces/expense";
 // utils
 import { apiFetcher } from "@/utils/api";
 
@@ -11,7 +11,7 @@ interface ResProps {
 
 interface argsProps {
 	id: string;
-	formData: Omit<Expense, "_id">;
+	formData: ExpenseInput;
 }
 
 export default async function updateExpense({

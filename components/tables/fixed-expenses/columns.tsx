@@ -1,6 +1,6 @@
 "use client";
 
-import { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, StockFeatures } from "@tanstack/react-table";
 
 // icons
 import { ArrowUpDown } from "lucide-react";
@@ -12,7 +12,7 @@ import type FixedExpense from "@/interfaces/fixed-expense";
 import { formatToBRL } from "@/utils/formatters";
 import ActionsDropdownMenu from "./actions-dropdown-menu";
 
-export const columns: ColumnDef<FixedExpense>[] = [
+export const columns: ColumnDef<StockFeatures, FixedExpense>[] = [
 	{
 		accessorKey: "description",
 		header: ({ column }) => {
