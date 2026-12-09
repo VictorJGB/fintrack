@@ -1,11 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useDashboard } from "@/hooks/use-dashboard";
+import { formatDashboardDay } from "@/lib/dashboard-charts";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-import { toast } from "sonner";
-// actions
-import getExpenses from "@/actions/expenses/get-expenses";
 import {
 	Card,
 	CardContent,
@@ -38,19 +35,8 @@ interface Props {
 }
 
 export default function ExpensesChart({ className }: Props) {
-	const { data, isLoading, error } = useQuery({
-		queryFn: () => getExpenses(),
-		queryKey: ["expenses", "chart"],
-	});
-
-	useEffect(() => {
-		if (error)
-			toast.error("Gráfico de Despesas", {
-				description:
-					error?.message ||
-					"Ocorreu um erro ao carregar o gráfico de despesas.",
-			});
-	}, [error]);
+	const { data: dashboard, isPending } = useDashboard();
+	const data = dashboard?.dailyExpenses;
 
 	return (
 		<Card className={cn("rounded-2xl", className)}>
@@ -59,22 +45,22 @@ export default function ExpensesChart({ className }: Props) {
 				<CardDescription>Despesas do mês</CardDescription>
 			</CardHeader>
 			<CardContent>
-				{isLoading && <Skeleton className="h-[300px] rounded-2xl" />}
+				{isPending && <Skeleton className="h-[300px] rounded-2xl" />}
 
-				{!data && !isLoading && (
+				{data?.length === 0 && (
 					<p className="size-full text-center text-medium text-muted-foreground">
 						Nenhuma despesa encontrada
 					</p>
 				)}
 
-				{data && (
+				{!!data?.length && (
 					<ChartContainer
 						config={chartConfig}
 						className="aspect-auto h-[250px] w-full"
 					>
 						<BarChart
 							accessibilityLayer
-							data={data.data}
+							data={data}
 							margin={{
 								left: 12,
 								right: 12,
@@ -86,19 +72,13 @@ export default function ExpensesChart({ className }: Props) {
 								tickLine={false}
 								axisLine={false}
 								tickMargin={10}
-								tickFormatter={(value) => {
-									const date = new Date(value);
-									return date.toLocaleDateString("pt-BR", {
-										month: "short",
-										day: "numeric",
-									});
-								}}
+								tickFormatter={(value) => formatDashboardDay(value)}
 							/>
 							<ChartTooltip
 								content={
 									<ChartTooltipContent
 										className="w-[150px]"
-										nameKey="description"
+										nameKey="amount"
 										formatter={(value) => {
 											if (typeof value !== "number") return null;
 											return (
@@ -116,20 +96,12 @@ export default function ExpensesChart({ className }: Props) {
 												typeof value !== "number"
 											)
 												return value;
-											return new Date(value).toLocaleDateString("pt-BR", {
-												month: "short",
-												day: "numeric",
-												year: "numeric",
-											});
+											return formatDashboardDay(String(value), true);
 										}}
 									/>
 								}
 							/>
-							<Bar
-								dataKey="amount_per_installment"
-								fill="var(--color-expenses)"
-								radius={8}
-							/>
+							<Bar dataKey="amount" fill="var(--color-expenses)" radius={8} />
 						</BarChart>
 					</ChartContainer>
 				)}

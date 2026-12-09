@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateFinancialQueries } from "@/lib/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 // icons
@@ -40,7 +41,6 @@ import { Separator } from "@/components/ui/separator";
 // types
 import type Income from "@/interfaces/income";
 // libs
-import { queryClient } from "@/lib/react-query";
 import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
@@ -57,6 +57,7 @@ interface Props {
 }
 
 export default function EditIncomeDialog({ data }: Props) {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({
@@ -65,7 +66,7 @@ export default function EditIncomeDialog({ data }: Props) {
 		onSuccess: ({ message }) => {
 			toast.success(message);
 			toggleModalOpen();
-			queryClient.invalidateQueries({ queryKey: ["incomes"] });
+			invalidateFinancialQueries(queryClient, ["incomes"]);
 		},
 		onError: (err) => {
 			console.error(err);

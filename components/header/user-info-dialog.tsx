@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 // actions
 import updateUser from "@/actions/user/update-user";
+import { invalidateFinancialQueries } from "@/lib/react-query";
 // components
 import { Button } from "@/components/ui/button";
 import {
@@ -59,7 +60,7 @@ export default function UserInfoDialog({
 		mutationFn: updateUser,
 		onSuccess: () => {
 			toast.success("Usuário atualizado com sucesso!");
-			queryClient.invalidateQueries({ queryKey: ["verify-user"] });
+			invalidateFinancialQueries(queryClient, ["verify-user"]);
 			setIsEditing(false);
 		},
 		onError: (error: Error) => {

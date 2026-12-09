@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 import { toast } from "sonner";
 import verifyUser from "@/actions/user/verify-user";
-import { queryClient as sharedQueryClient } from "@/lib/react-query";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
 	const { replace } = useRouter();
@@ -19,7 +18,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 	useEffect(() => {
 		if (data === null) {
 			client.clear();
-			sharedQueryClient.clear();
 			replace("/login");
 		}
 	}, [client, data, replace]);

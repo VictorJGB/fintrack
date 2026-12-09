@@ -4,7 +4,7 @@ import { apiFetcher } from "@/utils/api";
 
 export default async function importIncomes(
 	formData: FormData,
-): Promise<{ message: string }> {
+): Promise<string> {
 	const response = await apiFetcher("incomes/import-excel", {
 		method: "POST",
 		body: formData,

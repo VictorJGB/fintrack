@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 // icons
 import { Loader2, PlusCircle } from "lucide-react";
 import { useState } from "react";
@@ -29,7 +29,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 // libs
-import { queryClient } from "@/lib/react-query";
 
 // utils
 
@@ -38,6 +37,7 @@ const formSchema = z.object({
 });
 
 export default function AddRecipientDialog() {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({

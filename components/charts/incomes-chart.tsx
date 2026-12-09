@@ -1,11 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useDashboard } from "@/hooks/use-dashboard";
+import { formatDashboardDay } from "@/lib/dashboard-charts";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-import { toast } from "sonner";
-// actions
-import getIncomes from "@/actions/incomes/get-incomes";
 import {
 	Card,
 	CardContent,
@@ -19,9 +16,6 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from "@/components/ui/chart";
-// types
-import type { MonthFilter } from "@/interfaces/income";
-// utils
 import { formatToBRL } from "@/utils/formatters";
 import { Skeleton } from "../ui/skeleton";
 
@@ -33,23 +27,8 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function IncomesChart() {
-	const page = "";
-	const period: MonthFilter = "current";
-	const itemsPerPage = "";
-
-	const { data, isLoading, error } = useQuery({
-		queryFn: () => getIncomes(page, period, itemsPerPage),
-		queryKey: ["incomes", "dashboard"],
-	});
-
-	useEffect(() => {
-		if (error)
-			toast.error("Gráfico de Recebimentos", {
-				description:
-					error?.message ||
-					"Ocorreu um erro ao carregar o gráfico de recebimentos.",
-			});
-	}, [error]);
+	const { data: dashboard, isPending } = useDashboard();
+	const data = dashboard?.dailyIncomes;
 
 	return (
 		<Card className="w-full rounded-2xl">
@@ -58,22 +37,22 @@ export default function IncomesChart() {
 				<CardDescription>Recebimentos do mês</CardDescription>
 			</CardHeader>
 			<CardContent>
-				{isLoading && !data && (
+				{isPending && !data && (
 					<Skeleton className="h-[300px] w-full rounded-2xl" />
 				)}
-				{data?.data.length === 0 && (
+				{data?.length === 0 && (
 					<p className="size-full text-center text-medium text-muted-foreground">
 						Nenhum recebimento encontrado
 					</p>
 				)}
-				{data && data?.data.length > 0 && (
+				{!!data?.length && (
 					<ChartContainer
 						config={chartConfig}
 						className="aspect-auto h-[250px] w-full"
 					>
 						<BarChart
 							accessibilityLayer
-							data={data.data}
+							data={data}
 							margin={{
 								left: 12,
 								right: 12,
@@ -85,19 +64,13 @@ export default function IncomesChart() {
 								tickLine={false}
 								axisLine={false}
 								tickMargin={10}
-								tickFormatter={(value) => {
-									const date = new Date(value);
-									return date.toLocaleDateString("pt-BR", {
-										month: "short",
-										day: "numeric",
-									});
-								}}
+								tickFormatter={(value) => formatDashboardDay(value)}
 							/>
 							<ChartTooltip
 								content={
 									<ChartTooltipContent
 										className="w-[150px]"
-										nameKey="description"
+										nameKey="amount"
 										formatter={(value) => {
 											if (typeof value !== "number") return null;
 											return (
@@ -115,11 +88,7 @@ export default function IncomesChart() {
 												typeof value !== "number"
 											)
 												return value;
-											return new Date(value).toLocaleDateString("pt-BR", {
-												month: "short",
-												day: "numeric",
-												year: "numeric",
-											});
+											return formatDashboardDay(String(value), true);
 										}}
 									/>
 								}

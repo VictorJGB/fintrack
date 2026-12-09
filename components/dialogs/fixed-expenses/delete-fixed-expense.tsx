@@ -2,7 +2,8 @@ import { useState } from "react";
 
 // actions
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateFinancialQueries } from "@/lib/react-query";
 import { Loader2, Trash } from "lucide-react";
 import { toast } from "sonner";
 // icons
@@ -20,7 +21,6 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 // libs
-import { queryClient } from "@/lib/react-query";
 
 interface Props {
 	id: string;
@@ -31,6 +31,7 @@ export default function DeleteFixedExpenseDialog({
 	id,
 	handleModalClose,
 }: Props) {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({
@@ -38,7 +39,7 @@ export default function DeleteFixedExpenseDialog({
 		mutationKey: ["delete-fixed-expense"],
 		onSuccess: ({ message }) => {
 			toast.success(message);
-			queryClient.invalidateQueries({ queryKey: ["fixed"] });
+			invalidateFinancialQueries(queryClient, ["fixed"]);
 			setIsOpen(false);
 		},
 		onError: ({ message }) => {

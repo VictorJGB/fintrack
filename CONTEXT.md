@@ -14,6 +14,7 @@ O Fintrack é uma aplicação web de gestão financeira pessoal. A interface re�
 | `/incomes` | Gestão e importação de recebimentos. |
 | `/recipients` | Gestão de destinatários associados a despesas. |
 | `/banks` | Cadastro, edição e exclusão de bancos, com busca na BrasilAPI e cadastro manual. |
+| `/backup` | Exporta CSV e permite revisar e restaurar os dados financeiros da conta. |
 | `/reports` | Download de relatórios em PDF de despesas, recebimentos e resumo, com datas conforme a modalidade. |
 
 A interface oferece temas claro, escuro e do sistema. Valores monetários são exibidos em reais e datas são formatadas em português do Brasil nos fluxos financeiros. Os modelos de planilha para importação ficam em [public/sheets](public/sheets).
@@ -45,6 +46,10 @@ Os componentes interativos consultam e alteram dados com TanStack Query. As aç�
 
 Despesas mensais podem ser vinculadas a um banco ao cadastrar, editar ou duplicar. A exclusão de um banco desvincula as despesas associadas.
 
+A restauração de backup substitui os dados financeiros da conta atual após mostrar uma prévia das quantidades e pedir confirmação. O limite do arquivo é de 4 MB. Use o CSV original exportado pelo Fintrack para restaurar.
+
+O dashboard compartilha uma consulta de resumo entre cards e gráficos. Os gráficos de despesas e recebimentos usam séries diárias do mês corrente. O provider do TanStack Query mantém o cache da sessão e das consultas financeiras, e mutações financeiras invalidam as listagens afetadas e o resumo.
+
 Na listagem de despesas mensais, a URL mantém a página, o tamanho da página e o período. A busca por texto usa debounce. Esses parâmetros compõem a chave de consulta. Importações enviam arquivos Excel como `FormData` à API. Os relatórios retornam o PDF e o nome do arquivo para download.
 
 ## Práticas adotadas
@@ -54,6 +59,12 @@ Na listagem de despesas mensais, a URL mantém a página, o tamanho da página e
 - **Estado de dados e feedback.** As chaves do TanStack Query identificam consultas e seus filtros. Mutações como o cadastro de despesas invalidam consultas relacionadas para atualizar a tela. Skeletons e notificações informam carregamento, sucesso e erro nos fluxos que os utilizam.
 - **Reuso e consistência visual.** Botões, diálogos, campos, tabelas e calendários compartilham componentes de `components/ui/`. O tema usa variáveis CSS e as classes de layout se adaptam a diferentes larguras.
 - **Instalações reproduzíveis.** Os dois lockfiles ficam no controle de versão. Ao alterar dependências, o manifesto e ambos os lockfiles devem refletir a atualização.
+
+## Testes
+
+Toda alteração de comportamento e todo componente ou função nova deve ter cobertura automatizada. Adicione ou atualize testes para o comportamento esperado e os casos de erro relevantes. Para correções, inclua um teste de regressão que falhe antes da correção. Use testes de componente para interações da interface e testes unitários ou de integração para lógica e fluxos. Execute `bun run test` antes de concluir a alteração.
+
+Execute `bun run test` para rodar os testes em `tests/`. A suíte cobre a lógica de pagamentos e formatação, os contratos das ações de servidor, a rota de backup e a renderização inicial dos formulários de login e backup. As chamadas HTTP e os cookies do Next.js são simulados.
 
 ## Desenvolvimento local
 
