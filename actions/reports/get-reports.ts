@@ -53,10 +53,10 @@ export default async function getReports(
 	const contentDisposition = response.headers.get("content-disposition");
 	let filename = "relatorio.pdf"; // fallback filename
 	if (contentDisposition) {
-		const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
-		if (filenameMatch && filenameMatch.length > 1) {
-			filename = filenameMatch[1];
-		}
+		const filenameMatch = contentDisposition.match(
+			/(?:^|;\s*)filename=(?:"([^"]+)"|([^;]+))/i,
+		);
+		if (filenameMatch) filename = filenameMatch[1] ?? filenameMatch[2].trim();
 	}
 
 	const blob = await response.blob();

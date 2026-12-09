@@ -42,10 +42,11 @@ export default function ExpensesTable() {
 			toast.error("Tabela de despesas", { description: error.message });
 	}, [error]);
 
-	const updateSearchParams = useCallback(
-		(key: string, value: string) => {
+	const updatePeriod = useCallback(
+		(value: string) => {
 			const params = new URLSearchParams(searchParams.toString());
-			params.set(key, value);
+			params.set("period", value);
+			params.set("page", "1");
 			const url = `${pathname}?${params.toString()}`;
 
 			push(url);
@@ -58,10 +59,7 @@ export default function ExpensesTable() {
 			<div className="w-full flex flex-col md:flex-row items-center justify-center mb-4">
 				<div className="w-full flex items-center justify-center md:justify-start gap-2">
 					<SearchInput search={search} onSearchChange={setSearch} />
-					<PeriodSelect
-						period={period}
-						onPeriodChange={(value) => updateSearchParams("period", value)}
-					/>
+					<PeriodSelect period={period} onPeriodChange={updatePeriod} />
 				</div>
 				<div className="w-full flex items-center justify-between md:justify-end gap-2 ms-auto">
 					<ImportExpensesDialog />

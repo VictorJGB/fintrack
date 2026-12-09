@@ -21,6 +21,11 @@ import {
 // interfaces
 import type Expense from "@/interfaces/expense";
 // libs
+import {
+	paymentChanges,
+	preparePayments,
+	setPaidInstallments,
+} from "@/lib/expense-payments";
 import { queryClient } from "@/lib/react-query";
 // utils
 import { formatDateToPTBR, formatToBRL } from "@/utils/formatters";
@@ -32,7 +37,6 @@ const collumns = [
 	"Valor por parcela",
 	"Parcelas",
 ];
-const MAX_INSTALLMENTS = 12;
 
 type ReducerAction =
 	| { type: "init"; payload: Expense[] }
@@ -78,14 +82,7 @@ export default function PayExpensesTable({ handleDialogClose }: Props) {
 
 	useEffect(() => {
 		if (data?.data) {
-			// Adding +1 to all installments paid
-			const formatedData = data.data.map((expense) => {
-				return {
-					...expense,
-					installments_paid: expense.installments_paid + 1,
-				};
-			});
-			dispatch({ type: "init", payload: formatedData });
+			dispatch({ type: "init", payload: preparePayments(data.data) });
 		}
 	}, [data]);
 
@@ -93,18 +90,18 @@ export default function PayExpensesTable({ handleDialogClose }: Props) {
 		return installmentsPaid <= 0 || isUpdating;
 	}
 
-	function getIsPlusDisabled(installments: number) {
-		return installments >= MAX_INSTALLMENTS || isUpdating;
+	function getIsPlusDisabled(expense: Expense) {
+		return expense.installments_paid >= expense.installments || isUpdating;
 	}
 
 	function onInstallmentsChange(row: Expense, installments: number) {
-		const formatedExpense = { ...row, installments_paid: installments };
+		const formatedExpense = setPaidInstallments(row, installments);
 
 		dispatch({ type: "change_installments", payload: formatedExpense });
 	}
 
 	function handleUpdateExpenses() {
-		mutate(state.map(({ _id, installments_paid }) => ({ _id, installments_paid })));
+		mutate(paymentChanges(state));
 	}
 
 	if (isLoading && state.length === 0) return <TableSkeleton rowsNumber={10} />;
@@ -150,7 +147,7 @@ export default function PayExpensesTable({ handleDialogClose }: Props) {
 									<Button
 										variant={"secondary"}
 										className="size-6 rounded-full"
-										disabled={getIsPlusDisabled(row.installments_paid)}
+										disabled={getIsPlusDisabled(row)}
 										onClick={() =>
 											onInstallmentsChange(row, row.installments_paid + 1)
 										}

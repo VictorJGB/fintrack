@@ -58,6 +58,10 @@ Na listagem de despesas mensais, a URL mantém a página, o tamanho da página e
 - **Reuso e consistência visual.** Botões, diálogos, campos, tabelas e calendários compartilham componentes de `components/ui/`. O tema usa variáveis CSS e as classes de layout se adaptam a diferentes larguras.
 - **Instalações reproduzíveis.** Os dois lockfiles ficam no controle de versão. Ao alterar dependências, o manifesto e ambos os lockfiles devem refletir a atualização.
 
+## Testes
+
+Execute `bun run test` para rodar os testes em `tests/`. A suíte cobre a lógica de pagamentos e formatação, os contratos das ações de servidor, a rota de backup e a renderização inicial dos formulários de login e backup. As chamadas HTTP e os cookies do Next.js são simulados.
+
 ## Desenvolvimento local
 
 Use Node.js 24, versão usada na validação da atualização de dependências, e escolha um gerenciador para a instalação local. Crie um `.env.local` na raiz para apontar para a API.
