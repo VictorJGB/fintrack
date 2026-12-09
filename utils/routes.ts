@@ -80,4 +80,9 @@ export const appLinks: Links[] = [
 		href: "/reports",
 		icon: "FileText",
 	},
+	{
+		label: "Backup",
+		href: "/backup",
+		icon: "Archive",
+	},
 ];
