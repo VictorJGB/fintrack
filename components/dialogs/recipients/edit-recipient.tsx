@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 // icons
 import { Loader2, Pencil } from "lucide-react";
 import { useState } from "react";
@@ -31,7 +31,6 @@ import { Separator } from "@/components/ui/separator";
 // types
 import type Recipient from "@/interfaces/recipients";
 // libs
-import { queryClient } from "@/lib/react-query";
 
 const formSchema = z.object({
 	name: z.string().min(2, { message: "Minimo 2 caracteres" }),
@@ -42,6 +41,7 @@ interface Props {
 }
 
 export default function EditRecipientDialog({ data }: Props) {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({

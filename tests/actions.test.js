@@ -12,6 +12,26 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+const renderChildren = ({ children }) => children;
+const renderSeries = ({ data, children }) =>
+	createElement("div", { "data-series": JSON.stringify(data) }, children);
+const renderNothing = () => null;
+
+mock.module("next/link", () => ({
+	default: ({ children, ...props }) => createElement("a", props, children),
+}));
+mock.module("recharts", () => ({
+	ResponsiveContainer: renderChildren,
+	BarChart: renderSeries,
+	PieChart: renderChildren,
+	Bar: renderNothing,
+	CartesianGrid: renderNothing,
+	XAxis: renderNothing,
+	Tooltip: renderNothing,
+	Legend: renderNothing,
+	Pie: renderSeries,
+}));
+
 const cookieStore = {
 	get: mock(() => ({ value: "test-token" })),
 	has: mock(() => true),
@@ -22,6 +42,7 @@ mock.module("server-only", () => ({}));
 mock.module("next/headers", () => ({ cookies: async () => cookieStore }));
 mock.module("next/navigation", () => ({
 	useRouter: () => ({ replace: mock() }),
+	usePathname: () => "/",
 	redirect: (path) => {
 		throw new Error(`Redirect: ${path}`);
 	},
@@ -62,6 +83,10 @@ const { default: importIncomes } = await import(
 );
 const { default: getReports } = await import("../actions/reports/get-reports");
 const backupRoute = await import("../app/api/backup/route");
+const { default: getDashboard } = await import(
+	"../actions/dashboard/get-dashboard"
+);
+const { DASHBOARD_QUERY_KEY } = await import("../lib/react-query");
 
 const temporaryEnv = {
 	ENVIRONMENT: process.env.ENVIRONMENT,
@@ -375,5 +400,74 @@ describe("financial UI", () => {
 		expect(markup).toContain('accept=".csv,text/csv"');
 		expect(markup).toContain("Baixar CSV");
 		expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>.*?Revisar backup/);
+	});
+});
+
+describe("dashboard", () => {
+	const summary = {
+		totals: {
+			monthlyExpenses: 20,
+			fixedExpenses: 80,
+			plannedExpenses: 50,
+			expenses: 150,
+			personalExpenses: 80,
+			income: 250,
+			salary: 400,
+			balance: 570,
+		},
+		dailyExpenses: [],
+		dailyIncomes: [],
+		recipients: [],
+	};
+
+	test("fetches the summary through a single authenticated action", async () => {
+		respond(summary);
+		expect(await getDashboard()).toEqual(summary);
+		expect(requestedUrl().pathname).toBe("/api/dashboard");
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		respond({}, 503);
+		await expect(getDashboard()).rejects.toThrow();
+	});
+
+	test("renders dashboard cards and charts from one shared cache entry", async () => {
+		const { default: SectionCards } = await import(
+			"../components/section-cards"
+		);
+		const { default: IncomesChart } = await import(
+			"../components/charts/incomes-chart"
+		);
+		const { default: ExpensesChart } = await import(
+			"../components/charts/expenses-chart"
+		);
+		const { default: GroupedExpensesChart } = await import(
+			"../components/charts/grouped-expenses-chart"
+		);
+		const client = new QueryClient();
+		client.setQueryData(DASHBOARD_QUERY_KEY, {
+			...summary,
+			dailyIncomes: [{ date: "2025-01-08", amount: 250 }],
+			dailyExpenses: [{ date: "2025-01-09", amount: 20 }],
+			recipients: [{ recipient: "Família", amount: 20 }],
+		});
+		const markup = renderToStaticMarkup(
+			createElement(
+				QueryClientProvider,
+				{ client },
+				createElement(SectionCards),
+				createElement(IncomesChart),
+				createElement(ExpensesChart),
+				createElement(GroupedExpensesChart),
+			),
+		);
+		expect(markup).toContain("570,00");
+		expect(markup).toContain("150,00");
+		expect(markup).toContain("250,00");
+		expect(markup).toContain("400,00");
+		expect(markup).toContain("2025-01-08");
+		expect(markup).toContain("2025-01-09");
+		expect(markup).toContain("Família");
+		expect(client.getQueryCache().getAll()).toHaveLength(1);
+		expect(fetchMock).not.toHaveBeenCalled();
+		client.clear();
 	});
 });

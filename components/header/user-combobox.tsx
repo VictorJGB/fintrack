@@ -21,7 +21,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { queryClient as sharedQueryClient } from "@/lib/react-query";
 import UserInfoDialog from "./user-info-dialog";
 
 export default function UserCombobox() {
@@ -42,7 +41,6 @@ export default function UserCombobox() {
 			setOpen(false);
 			if (!revoked) toast.warning("Sessão encerrada neste navegador. O servidor não confirmou a revogação.");
 			client.clear();
-			sharedQueryClient.clear();
 			replace("/login");
 		},
 		onError: (error) => {

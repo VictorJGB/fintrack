@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateFinancialQueries } from "@/lib/react-query";
 // icons
 import { FileUp, Info, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -27,7 +28,6 @@ import {
 // forms
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 // lib
-import { queryClient } from "@/lib/react-query";
 import ImportExpenseTemplateInfoDialog from "./template-info";
 
 const MAX_FILES = 1;
@@ -45,6 +45,7 @@ const formSchema = z.object({
 });
 
 export default function ImportExpensesDialog() {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState(false);
 
 	const { mutate, isPending } = useMutation({
@@ -52,7 +53,7 @@ export default function ImportExpensesDialog() {
 		mutationFn: importExpenses,
 		onSuccess: () => {
 			toast.success("Despesas importadas com sucesso!");
-			queryClient.invalidateQueries({ queryKey: ["get-expenses"] });
+			invalidateFinancialQueries(queryClient, ["expenses"]);
 		},
 		onError: (error: Error) => {
 			toast.error(error.message);

@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { queryClient as sharedQueryClient } from "@/lib/react-query";
 
 const labels = {
 	monthly: "Despesas mensais",
@@ -111,10 +110,7 @@ export default function BackupPanel() {
 			setCounts(undefined);
 			setFile(undefined);
 			if (input.current) input.current.value = "";
-			await Promise.all([
-				client.invalidateQueries(),
-				sharedQueryClient.invalidateQueries(),
-			]);
+			await client.invalidateQueries();
 			toast.success("Backup restaurado");
 		} catch (error) {
 			toast.error((error as Error).message);

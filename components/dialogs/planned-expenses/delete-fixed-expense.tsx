@@ -1,4 +1,5 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateFinancialQueries } from "@/lib/react-query";
 // icons
 import { Loader2, Trash } from "lucide-react";
 import { useState } from "react";
@@ -18,7 +19,6 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 // libs
-import { queryClient } from "@/lib/react-query";
 
 interface Props {
 	id: string;
@@ -29,6 +29,7 @@ export default function DeletePlannedExpenseDialog({
 	id,
 	handleModalClose,
 }: Props) {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({
@@ -36,7 +37,7 @@ export default function DeletePlannedExpenseDialog({
 		mutationKey: ["delete-planned-expense"],
 		onSuccess: ({ message }) => {
 			toast.success(message);
-			queryClient.invalidateQueries({ queryKey: ["planned"] });
+			invalidateFinancialQueries(queryClient, ["planned"]);
 			setIsOpen(false);
 		},
 		onError: ({ message }) => {

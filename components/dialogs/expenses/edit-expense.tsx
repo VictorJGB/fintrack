@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateFinancialQueries } from "@/lib/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 // icons
@@ -40,7 +41,6 @@ import { Separator } from "@/components/ui/separator";
 // types
 import type Expense from "@/interfaces/expense";
 // libs
-import { queryClient } from "@/lib/react-query";
 import { cn } from "@/lib/utils";
 import BankSelect from "@/components/selects/bank-select";
 import RecipientSelect from "@/components/selects/recipient-select";
@@ -75,6 +75,7 @@ interface Props {
 }
 
 export default function EditExpenseDialog({ data, handleModalClose }: Props) {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({
@@ -83,7 +84,7 @@ export default function EditExpenseDialog({ data, handleModalClose }: Props) {
 		onSuccess: ({ message }) => {
 			toast.success(message);
 			toggleModalOpen();
-			queryClient.invalidateQueries({ queryKey: ["expenses"] });
+			invalidateFinancialQueries(queryClient, ["expenses"]);
 		},
 		onError: (err) => {
 			console.error(err);

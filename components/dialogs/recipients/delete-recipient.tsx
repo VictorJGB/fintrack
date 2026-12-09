@@ -2,7 +2,7 @@ import { useState } from "react";
 
 // actions
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Trash } from "lucide-react";
 import { toast } from "sonner";
 // icons
@@ -20,13 +20,13 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 // libs
-import { queryClient } from "@/lib/react-query";
 
 interface Props {
 	recipientID: string;
 }
 
 export default function DeleteRecipientDialog({ recipientID }: Props) {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({

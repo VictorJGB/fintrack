@@ -1,26 +1,18 @@
 "use client";
 
-// libs
-import { useQuery } from "@tanstack/react-query";
-// actions
-import verifyUser from "@/actions/user/verify-user";
-// components
+import { useDashboard } from "@/hooks/use-dashboard";
 import { formatToBRL } from "@/utils/formatters";
 import { SectionCard } from "./card";
 
 export default function SalaryCard() {
-	// user verification
-	const { data: user, isLoading } = useQuery({
-		queryKey: ["verify-user"],
-		queryFn: () => verifyUser(),
-	});
+	const { data, isPending } = useDashboard();
 
 	return (
 		<SectionCard
-			title={formatToBRL(user?.salary ?? 0)}
+			title={formatToBRL(data?.totals.salary ?? 0)}
 			subtitle="Renda fixa mensal"
 			description="Verifique quanto recebe mensalmente"
-			isSuspense={isLoading}
+			isSuspense={isPending}
 		/>
 	);
 }

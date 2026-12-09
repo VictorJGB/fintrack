@@ -27,7 +27,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 // icons
 import Login from "@/actions/user/login";
-import { queryClient as sharedQueryClient } from "@/lib/react-query";
 
 const formSchema = z.object({
 	email: z.string().email({
@@ -64,7 +63,6 @@ export default function LoginForm({
 				}
 				form.reset();
 				client.clear();
-				sharedQueryClient.clear();
 				toast.success("Usuário autenticado com sucesso!");
 				replace("/");
 			} catch {

@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateFinancialQueries } from "@/lib/react-query";
 // icons
 import { Loader2, PlusCircle } from "lucide-react";
 import { useState } from "react";
@@ -30,7 +31,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 // libs
-import { queryClient } from "@/lib/react-query";
 
 const formSchema = z.object({
 	description: z.string().min(2, { message: "Minimo 2 caracteres" }),
@@ -41,6 +41,7 @@ const formSchema = z.object({
 });
 
 export default function AddPlannedExpenseDialog() {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({
@@ -49,7 +50,7 @@ export default function AddPlannedExpenseDialog() {
 		onSuccess: ({ message }) => {
 			toast.success(message);
 			toggleModalOpen();
-			queryClient.invalidateQueries({ queryKey: ["planned"] });
+			invalidateFinancialQueries(queryClient, ["planned"]);
 			resetForm();
 		},
 		onError: (err) => {

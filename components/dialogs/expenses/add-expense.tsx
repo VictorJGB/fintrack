@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateFinancialQueries } from "@/lib/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 // icons
@@ -40,7 +41,6 @@ import {
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 // libs
-import { queryClient } from "@/lib/react-query";
 // utils
 import { cn } from "@/lib/utils";
 
@@ -69,6 +69,7 @@ const formSchema = z.object({
 });
 
 export default function AddExpenseDialog() {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({
@@ -103,7 +104,7 @@ export default function AddExpenseDialog() {
 		mutate(values, {
 			onSuccess: ({ message }) => {
 				toast.success(message);
-				queryClient.invalidateQueries({ queryKey: ["expenses"] });
+				invalidateFinancialQueries(queryClient, ["expenses"]);
 				form.reset();
 				toggleModalOpen();
 			},
@@ -118,7 +119,7 @@ export default function AddExpenseDialog() {
 		mutate(form.getValues(), {
 			onSuccess: ({ message }) => {
 				toast.success(message);
-				queryClient.invalidateQueries({ queryKey: ["expenses"] });
+				invalidateFinancialQueries(queryClient, ["expenses"]);
 				form.reset();
 			},
 			onError: (err) => {

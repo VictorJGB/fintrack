@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, PlusCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -15,7 +15,6 @@ import {
 	ComboboxList,
 } from "@/components/ui/combobox";
 import type Recipient from "@/interfaces/recipients";
-import { queryClient } from "@/lib/react-query";
 import { Button } from "../ui/button";
 
 type RecipientProps = {
@@ -29,6 +28,7 @@ export default function RecipientSelect({
 	value,
 	className,
 }: RecipientProps) {
+	const queryClient = useQueryClient();
 	const [search, setSearch] = useState<string>("");
 	const { data, isLoading } = useQuery({
 		queryKey: ["recipients"],

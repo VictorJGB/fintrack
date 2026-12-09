@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateFinancialQueries } from "@/lib/react-query";
 import { useState } from "react";
 import { CurrencyInput } from "react-currency-mask";
 import { useForm } from "react-hook-form";
@@ -27,7 +28,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 // libs
-import { queryClient } from "@/lib/react-query";
 
 // actions
 
@@ -52,6 +52,7 @@ export default function EditFixedExpenseDialog({
 	data,
 	handleModalClose,
 }: Props) {
+	const queryClient = useQueryClient();
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	const { mutate, isPending } = useMutation({
@@ -60,7 +61,7 @@ export default function EditFixedExpenseDialog({
 		onSuccess: ({ message }) => {
 			toast.success(message);
 			toggleModalOpen();
-			queryClient.invalidateQueries({ queryKey: ["fixed"] });
+			invalidateFinancialQueries(queryClient, ["fixed"]);
 		},
 		onError: (err) => {
 			console.error(err);

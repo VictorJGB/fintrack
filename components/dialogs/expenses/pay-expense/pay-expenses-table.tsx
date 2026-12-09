@@ -1,5 +1,6 @@
 "use client";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { invalidateFinancialQueries } from "@/lib/react-query";
 // icons
 import { Loader2, Minus, Plus } from "lucide-react";
 import { useEffect, useReducer } from "react";
@@ -26,7 +27,6 @@ import {
 	preparePayments,
 	setPaidInstallments,
 } from "@/lib/expense-payments";
-import { queryClient } from "@/lib/react-query";
 // utils
 import { formatDateToPTBR, formatToBRL } from "@/utils/formatters";
 
@@ -60,6 +60,7 @@ interface Props {
 }
 
 export default function PayExpensesTable({ handleDialogClose }: Props) {
+	const queryClient = useQueryClient();
 	const { data, isLoading } = useQuery({
 		queryKey: ["expenses"],
 		queryFn: () => getExpenses(),
@@ -70,7 +71,7 @@ export default function PayExpensesTable({ handleDialogClose }: Props) {
 		mutationKey: ["update-many-expenses"],
 		onSuccess: () => {
 			toast.success("Despesas pagas com sucesso!");
-			queryClient.invalidateQueries({ queryKey: ["expenses"] });
+			invalidateFinancialQueries(queryClient, ["expenses"]);
 			handleDialogClose?.();
 		},
 		onError: ({ message }) => {
