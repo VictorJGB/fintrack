@@ -60,6 +60,8 @@ Na listagem de despesas mensais, a URL mantém a página, o tamanho da página e
 
 ## Testes
 
+Toda alteração de comportamento e todo componente ou função nova deve ter cobertura automatizada. Adicione ou atualize testes para o comportamento esperado e os casos de erro relevantes. Para correções, inclua um teste de regressão que falhe antes da correção. Use testes de componente para interações da interface e testes unitários ou de integração para lógica e fluxos. Execute `bun run test` antes de concluir a alteração.
+
 Execute `bun run test` para rodar os testes em `tests/`. A suíte cobre a lógica de pagamentos e formatação, os contratos das ações de servidor, a rota de backup e a renderização inicial dos formulários de login e backup. As chamadas HTTP e os cookies do Next.js são simulados.
 
 ## Desenvolvimento local
