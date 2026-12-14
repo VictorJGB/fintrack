@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import PayExpensesDialog from "@/components/dialogs/expenses/pay-expense";
+import { PayInvoiceDialog } from "@/components/invoices/invoice-dialogs";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 // utils
@@ -21,7 +21,7 @@ export default function MainSidebarHeader() {
 				label={activeRoute?.label ?? ""}
 				pathname={path}
 			/>
-			<PayExpensesDialog triggerClassName="ml-auto" />
+			<PayInvoiceDialog triggerClassName="ml-auto" />
 		</header>
 	);
 }

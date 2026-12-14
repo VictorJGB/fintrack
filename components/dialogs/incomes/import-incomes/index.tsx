@@ -6,8 +6,8 @@ import { invalidateFinancialQueries } from "@/lib/react-query";
 // icons
 import { FileUp, Info, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 // actions
@@ -52,6 +52,7 @@ export default function ImportIncomesDialog() {
 		mutationKey: ["incomes", "import"],
 		mutationFn: importIncomes,
 		onSuccess: () => {
+			resetForm();
 			toast.success("Recebimentos importados com sucesso!");
 			invalidateFinancialQueries(queryClient, ["incomes"]);
 		},
@@ -68,22 +69,19 @@ export default function ImportIncomesDialog() {
 		},
 	});
 
-	const isFilesUploaded = useMemo(() => {
-		return form.watch("files")?.length >= MAX_FILES;
-	}, [form]);
+	const files = useWatch({ control: form.control, name: "files" });
 
 	function resetForm() {
 		form.reset();
 		setIsOpen(false);
 	}
 
-	async function onSubmit(data: z.infer<typeof formSchema>) {
+	function onSubmit(data: z.infer<typeof formSchema>) {
 		// Create FormData to send the file
 		const formData = new FormData();
 		formData.append("file", data.files[0]);
 
-		await mutate(formData);
-		resetForm();
+		mutate(formData);
 	}
 
 	return (
@@ -96,7 +94,10 @@ export default function ImportIncomesDialog() {
 			</DialogTrigger>
 			<DialogContent
 				className="sm:max-w-[800px]"
-				onInteractOutside={() => form.reset()}
+				onInteractOutside={(event) => {
+					if (isPending) event.preventDefault();
+					else form.reset();
+				}}
 			>
 				<DialogHeader>
 					<DialogTitle>Importar recebimentos</DialogTitle>
@@ -121,7 +122,7 @@ export default function ImportIncomesDialog() {
 											onFormValueChange={field.onChange}
 											maxFiles={MAX_FILES}
 											maxSize={MAX_SIZE}
-											disabled={isFilesUploaded}
+											disabled={isPending}
 										/>
 									</FormControl>
 								</FormItem>
@@ -158,7 +159,7 @@ export default function ImportIncomesDialog() {
 							<DialogClose asChild onClick={() => form.reset()}>
 								<Button variant="outline">Fechar</Button>
 							</DialogClose>
-							<Button type="submit" disabled={!isFilesUploaded || isPending}>
+							<Button type="submit" disabled={!files.length || isPending}>
 								Importar arquivo
 								{isPending && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
 							</Button>

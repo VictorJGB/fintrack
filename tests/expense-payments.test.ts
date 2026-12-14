@@ -39,3 +39,9 @@ test("bulk payment payload leaves bank and financial fields out", () => {
 		{ _id: "expense", installments_paid: 2 },
 	]);
 });
+
+test("bulk payment can guard against stale installment counts", () => {
+	assert.deepEqual(paymentChanges(preparePayments([expense]), [expense]), [
+		{ _id: "expense", installments_paid: 2, expected_installments_paid: 1 },
+	]);
+});

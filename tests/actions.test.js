@@ -83,6 +83,7 @@ const { default: importIncomes } = await import(
 );
 const { default: getReports } = await import("../actions/reports/get-reports");
 const backupRoute = await import("../app/api/backup/route");
+const invoiceActions = await import("../actions/invoices");
 const { default: getDashboard } = await import(
 	"../actions/dashboard/get-dashboard"
 );
@@ -375,6 +376,17 @@ describe("backup route", () => {
 });
 
 describe("financial UI", () => {
+	test("expense template help documents the optional bank and correct installment header", async () => {
+		const { InfoTable } = await import(
+			"../components/dialogs/expenses/import-expenses/template-info"
+		);
+		const markup = renderToStaticMarkup(createElement(InfoTable));
+		expect(markup).toContain(">bank<");
+		expect(markup).toContain("Meus bancos");
+		expect(markup).toContain("sem banco");
+		expect(markup).toContain(">amount_per_installment<");
+	});
+
 	function render(Component) {
 		const client = new QueryClient();
 		return renderToStaticMarkup(
@@ -469,5 +481,192 @@ describe("dashboard", () => {
 		expect(client.getQueryCache().getAll()).toHaveLength(1);
 		expect(fetchMock).not.toHaveBeenCalled();
 		client.clear();
+	});
+});
+
+describe("invoice workflow", () => {
+	test("shows the invoice shortcut and the expenses and total in a payment review", async () => {
+		const { PayInvoiceDialog } = await import(
+			"../components/invoices/invoice-dialogs"
+		);
+		const dialogs = await import("../components/ui/dialog");
+		const client = new QueryClient();
+		const render = (props) =>
+			renderToStaticMarkup(
+				createElement(
+					QueryClientProvider,
+					{ client },
+					createElement(PayInvoiceDialog, props),
+				),
+			);
+		expect(render({ triggerClassName: "ml-auto" })).toContain("Pagar faturas");
+		const content = spyOn(dialogs, "DialogContent").mockImplementation(
+			({ children }) => children,
+		);
+		try {
+			const item = {
+				expenseId: "expense",
+				description: "Mercado",
+				amount: 10.25,
+				max: 2,
+			};
+			const invoice = {
+				_id: "invoice",
+				bankName: "Banco",
+				month: "2027-01",
+				status: "closed",
+				items: [item],
+			};
+			client.setQueryData(["invoices", "payment", invoice._id], [item]);
+			const markup = render({ invoice, dismiss: () => {} });
+			expect(markup).toContain("Mercado");
+			expect(markup).toContain("10,25");
+			expect(markup).toContain("01/2027");
+			expect(markup).toContain("Confirmar pagamento");
+		} finally {
+			content.mockRestore();
+			client.clear();
+		}
+	});
+
+	test("opens, closes and pays invoices using distinct requests", async () => {
+		respond({ _id: "invoice" }, 201);
+		await invoiceActions.saveInvoice({
+			bankId: "bank",
+			month: "2027-01",
+			expenseIds: ["expense"],
+		});
+		expect(requestedUrl().pathname).toBe("/api/invoices");
+		expect(fetchMock.mock.lastCall[1].method).toBe("POST");
+
+		respond();
+		await invoiceActions.closeInvoice("invoice");
+		expect(requestedUrl().pathname).toBe("/api/invoices/invoice/close");
+		expect(fetchMock.mock.lastCall[1].body).toBeUndefined();
+
+		respond();
+		await invoiceActions.payInvoice("invoice", { expense: 2 });
+		expect(requestedUrl().pathname).toBe("/api/invoices/invoice/payment");
+		expect(JSON.parse(fetchMock.mock.lastCall[1].body)).toEqual({
+			payments: { expense: 2 },
+		});
+	});
+
+	test("separates open invoices from closed invoices and paid history", async () => {
+		const { default: InvoiceList } = await import(
+			"../components/invoices/invoice-list"
+		);
+		const client = new QueryClient();
+		const item = { expenseId: "expense", description: "Compra", amount: 25 };
+		client.setQueryData(
+			["invoices"],
+			["open", "closed", "paid"].map((status) => ({
+				_id: status,
+				status,
+				bankName: status + " bank",
+				month: "2027-01",
+				items: [item],
+				total: 25,
+			})),
+		);
+		const render = (pending) =>
+			renderToStaticMarkup(
+				createElement(
+					QueryClientProvider,
+					{ client },
+					createElement(InvoiceList, { pending }),
+				),
+			);
+		const open = render(false);
+		expect(open).toContain("open bank");
+		expect(open).toContain("Fechar fatura");
+		expect(open).not.toContain("closed bank");
+		const pending = render(true);
+		expect(pending).toContain("closed bank");
+		expect(pending).toContain("paid bank");
+		expect(pending).toContain("Pagar fatura");
+		expect(pending).not.toContain("Fechar fatura");
+		client.clear();
+	});
+
+	test("excludes reserved expenses from the standalone payment action", async () => {
+		respond({ data: [] });
+		await getExpenses(undefined, undefined, undefined, undefined, true);
+		expect(requestedUrl().searchParams.get("unreserved")).toBe("true");
+	});
+});
+
+describe("Excel import selection", () => {
+	test("accepts XLSX files even when the browser omits the media type", async () => {
+		const { validateSpreadsheet } = await import("../components/file-uploader");
+		expect(
+			validateSpreadsheet(new File(["fixture"], "despesas.Xlsx")),
+		).toBeNull();
+		expect(
+			validateSpreadsheet(
+				new File(["fixture"], "despesas.xlsx", {
+					type: "application/octet-stream",
+				}),
+			),
+		).toBeNull();
+		expect(
+			validateSpreadsheet(new File(["fixture"], "despesas.csv")),
+		).toContain(".xlsx");
+		expect(
+			validateSpreadsheet(new File(["fixture"], "despesas.xlsx"), 1),
+		).not.toBeNull();
+	});
+
+	test("import buttons reflect the selected spreadsheet in both forms", async () => {
+		const forms = await import("react-hook-form");
+		const actualUseForm = forms.useForm;
+		const watchSpy = spyOn(forms, "useWatch");
+		const dialogs = await import("../components/ui/dialog");
+		const { default: expenses } = await import(
+			"../components/dialogs/expenses/import-expenses"
+		);
+		const { default: incomes } = await import(
+			"../components/dialogs/incomes/import-incomes"
+		);
+		let files = [];
+		const formSpy = spyOn(forms, "useForm").mockImplementation((options) =>
+			actualUseForm(
+				"files" in (options?.defaultValues ?? {})
+					? { ...options, defaultValues: { files } }
+					: options,
+			),
+		);
+		const dialogSpy = spyOn(dialogs, "DialogContent").mockImplementation(
+			({ children }) => children,
+		);
+
+		try {
+			for (const Component of [expenses, incomes]) {
+				const client = new QueryClient();
+				const render = () =>
+					renderToStaticMarkup(
+						createElement(
+							QueryClientProvider,
+							{ client },
+							createElement(Component),
+						),
+					).match(/<button[^>]*type="submit"[^>]*>/)?.[0];
+				files = [];
+				expect(render()).toMatch(/\sdisabled=""/);
+				files = [new File(["fixture"], "despesas.xlsx")];
+				expect(render()).toBeDefined();
+				expect(render()).not.toMatch(/\sdisabled=""/);
+				expect(watchSpy).toHaveBeenCalledWith(
+					expect.objectContaining({ name: "files" }),
+				);
+				files = [];
+				expect(render()).toMatch(/\sdisabled=""/);
+				client.clear();
+			}
+		} finally {
+			watchSpy.mockRestore();
+			dialogSpy.mockRestore();
+			formSpy.mockRestore();
+		}
 	});
 });

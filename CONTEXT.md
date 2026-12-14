@@ -15,6 +15,8 @@ O Fintrack é uma aplicação web de gestão financeira pessoal. A interface re�
 | `/recipients` | Gestão de destinatários associados a despesas. |
 | `/banks` | Cadastro, edição e exclusão de bancos, com busca na BrasilAPI e cadastro manual. |
 | `/backup` | Exporta CSV e permite revisar e restaurar os dados financeiros da conta. |
+| `/invoices` | Cadastro e gestão das faturas abertas por banco. |
+| `/invoices/pending` | Pagamento de faturas fechadas e histórico de pagamentos. |
 | `/reports` | Download de relatórios em PDF de despesas, recebimentos e resumo, com datas conforme a modalidade. |
 
 A interface oferece temas claro, escuro e do sistema. Valores monetários são exibidos em reais e datas são formatadas em português do Brasil nos fluxos financeiros. Os modelos de planilha para importação ficam em [public/sheets](public/sheets).
@@ -46,11 +48,13 @@ Os componentes interativos consultam e alteram dados com TanStack Query. As aç�
 
 Despesas mensais podem ser vinculadas a um banco ao cadastrar, editar ou duplicar. A exclusão de um banco desvincula as despesas associadas.
 
+Uma fatura reserva uma parcela de cada despesa selecionada do banco. O fechamento permite abrir a fatura do próximo mês sem marcar parcelas como pagas. No pagamento, o usuário pode adiantar parcelas livres de cada despesa. A lista de pagamento avulso exclui despesas reservadas.
+
 A restauração de backup substitui os dados financeiros da conta atual após mostrar uma prévia das quantidades e pedir confirmação. O limite do arquivo é de 4 MB. Use o CSV original exportado pelo Fintrack para restaurar.
 
 O dashboard compartilha uma consulta de resumo entre cards e gráficos. Os gráficos de despesas e recebimentos usam séries diárias do mês corrente. O provider do TanStack Query mantém o cache da sessão e das consultas financeiras, e mutações financeiras invalidam as listagens afetadas e o resumo.
 
-Na listagem de despesas mensais, a URL mantém a página, o tamanho da página e o período. A busca por texto usa debounce. Esses parâmetros compõem a chave de consulta. Importações enviam arquivos Excel como `FormData` à API. Os relatórios retornam o PDF e o nome do arquivo para download.
+Na listagem de despesas mensais, a URL mantém a página, o tamanho da página e o período. A busca por texto usa debounce. Esses parâmetros compõem a chave de consulta. A coluna opcional `bank` nas despesas recebe o nome ou apelido cadastrado em Meus bancos. Importações enviam arquivos Excel como `FormData` à API. Os relatórios retornam o PDF e o nome do arquivo para download.
 
 ## Práticas adotadas
 

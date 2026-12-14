@@ -76,6 +76,15 @@ export const appLinks: Links[] = [
 		icon: "Landmark",
 	},
 	{
+		label: "Faturas",
+		href: "/invoices",
+		icon: "Receipt",
+		children: [
+			{ label: "Faturas abertas", href: "/invoices", icon: "Receipt" },
+			{ label: "Faturas pendentes", href: "/invoices/pending", icon: "Clock" },
+		],
+	},
+	{
 		label: "Relatórios",
 		href: "/reports",
 		icon: "FileText",

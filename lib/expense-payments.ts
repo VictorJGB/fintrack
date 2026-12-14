@@ -13,9 +13,15 @@ export function preparePayments(expenses: Expense[]): Expense[] {
 	);
 }
 
-export function paymentChanges(expenses: Expense[]) {
+export function paymentChanges(expenses: Expense[], original: Expense[] = []) {
+	const previous = new Map(
+		original.map(({ _id, installments_paid }) => [_id, installments_paid]),
+	);
 	return expenses.map(({ _id, installments_paid }) => ({
 		_id,
 		installments_paid,
+		...(previous.has(_id)
+			? { expected_installments_paid: previous.get(_id) }
+			: {}),
 	}));
 }
