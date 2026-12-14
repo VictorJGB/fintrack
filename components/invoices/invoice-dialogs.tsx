@@ -1,6 +1,12 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	skipToken,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
+import { CircleDollarSign } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getBanks } from "@/actions/banks";
@@ -9,6 +15,7 @@ import {
 	discardInvoice,
 	getInvoiceExpenses,
 	getInvoicePayment,
+	getInvoices,
 	payInvoice,
 	saveInvoice,
 } from "@/actions/invoices";
@@ -20,6 +27,7 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
+	DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +43,9 @@ import {
 	formatInvoiceMonth,
 	invoiceAmount,
 	invoicePaymentSelection,
+	payableInvoices,
+	MAX_INVOICE_EXPENSES,
+	toggleAllInvoiceExpenses,
 } from "@/lib/invoices";
 import { invalidateFinancialQueries } from "@/lib/react-query";
 import { formatToBRL } from "@/utils/formatters";
@@ -92,6 +103,10 @@ export function InvoiceEditor({
 		invoice ? "Fatura atualizada" : "Fatura aberta",
 		dismiss,
 	);
+	const expenseIds = candidates.data?.map(({ _id }) => _id) ?? [];
+	const allSelected =
+		expenseIds.length > 0 && expenseIds.every((id) => selected.has(id));
+	const exceedsLimit = expenseIds.length > MAX_INVOICE_EXPENSES;
 	const unavailable = [...selected].some(
 		(id) => !candidates.data?.some((expense) => expense._id === id),
 	);
@@ -178,6 +193,33 @@ export function InvoiceEditor({
 							{candidates.data?.length === 0 && (
 								<p>Nenhuma despesa com parcela disponível neste banco.</p>
 							)}
+							{expenseIds.length > 0 && (
+								<div className="flex flex-wrap items-center gap-2">
+									<Button
+										type="button"
+										variant="outline"
+										size="sm"
+										disabled={
+											exceedsLimit || candidates.isError || mutation.isPending
+										}
+										onClick={() =>
+											setSelected(
+												(current) =>
+													toggleAllInvoiceExpenses(expenseIds, current) ??
+													current,
+											)
+										}
+									>
+										{allSelected ? "Desmarcar todas" : "Selecionar todas"}
+									</Button>
+									{exceedsLimit && (
+										<p className="text-sm">
+											Selecione individualmente até {MAX_INVOICE_EXPENSES}{" "}
+											despesas.
+										</p>
+									)}
+								</div>
+							)}
 							{candidates.data?.map((expense) => (
 								<label
 									className="flex items-start gap-2 text-sm"
@@ -213,7 +255,7 @@ export function InvoiceEditor({
 							disabled={
 								!bankId ||
 								!month ||
-								selected.size > 500 ||
+								selected.size > MAX_INVOICE_EXPENSES ||
 								unavailable ||
 								candidates.isError ||
 								mutation.isPending
@@ -285,41 +327,115 @@ export function CloseInvoiceDialog({
 export function PayInvoiceDialog({
 	invoice,
 	dismiss,
+	triggerClassName,
 }: {
-	invoice: Invoice;
-	dismiss: () => void;
+	invoice?: Invoice;
+	dismiss?: () => void;
+	triggerClassName?: string;
 }) {
+	const [open, setOpen] = useState(!!invoice);
+	const [invoiceId, setInvoiceId] = useState("");
 	const [changes, setChanges] = useState<Record<string, number>>({});
+	const invoices = useQuery({
+		queryKey: ["invoices"],
+		queryFn: () => getInvoices(),
+		enabled: open && !invoice,
+	});
+	const available = payableInvoices(invoices.data ?? []);
+	const selected = invoice ?? available.find(({ _id }) => _id === invoiceId);
 	const options = useQuery({
-		queryKey: ["invoices", "payment", invoice._id],
-		queryFn: () => getInvoicePayment(invoice._id),
+		queryKey: ["invoices", "payment", selected?._id],
+		queryFn: selected ? () => getInvoicePayment(selected._id) : skipToken,
+		enabled: open && !!selected,
 	});
 	const items = options.data ?? [];
 	const payments = invoicePaymentSelection(items, changes);
+
+	function close() {
+		setOpen(false);
+		setInvoiceId("");
+		setChanges({});
+		dismiss?.();
+	}
+
 	const mutation = useInvoiceMutation(
-		(value: Record<string, number>) => payInvoice(invoice._id, value),
+		({ id, quantities }: { id: string; quantities: Record<string, number> }) =>
+			payInvoice(id, quantities),
 		"Fatura paga",
-		dismiss,
+		close,
 	);
 
 	return (
 		<Dialog
-			open
-			onOpenChange={(open) => {
-				if (!open && !mutation.isPending) dismiss();
+			open={open}
+			onOpenChange={(next) => {
+				if (next) setOpen(true);
+				else if (!mutation.isPending) close();
 			}}
 		>
+			{!invoice && (
+				<DialogTrigger asChild>
+					<Button className={triggerClassName}>
+						Pagar faturas
+						<CircleDollarSign className="size-4" />
+					</Button>
+				</DialogTrigger>
+			)}
 			<DialogContent className="max-h-[90dvh] overflow-y-auto">
 				<DialogHeader>
 					<DialogTitle>
-						Pagar fatura de {formatInvoiceMonth(invoice.month)}
+						{invoice ? "Pagar fatura" : "Pagar faturas"}
 					</DialogTitle>
 					<DialogDescription>
-						Escolha quantas parcelas adicionar ao pagamento de cada despesa.
+						{invoice
+							? `${invoice.bankName} · ${formatInvoiceMonth(invoice.month)}`
+							: "Selecione uma fatura e confira as despesas antes de pagar."}
 					</DialogDescription>
 				</DialogHeader>
-				{options.isPending && <p role="status">Carregando parcelas...</p>}
-				{options.isError && (
+				{!invoice && (
+					<div className="grid gap-2">
+						{invoices.isPending && <p role="status">Carregando faturas...</p>}
+						{invoices.isError && (
+							<p role="alert">Não foi possível carregar as faturas.</p>
+						)}
+						{invoices.isSuccess && !available.length && (
+							<p>Nenhuma fatura com despesas para pagar.</p>
+						)}
+						{!!available.length && (
+							<>
+								<Label htmlFor="payment-invoice">Fatura</Label>
+								<Select
+									value={selected?._id ?? ""}
+									disabled={mutation.isPending}
+									onValueChange={(id) => {
+										setInvoiceId(id);
+										setChanges({});
+									}}
+								>
+									<SelectTrigger id="payment-invoice">
+										<SelectValue placeholder="Selecione uma fatura" />
+									</SelectTrigger>
+									<SelectContent>
+										{available.map((entry) => (
+											<SelectItem key={entry._id} value={entry._id}>
+												{entry.bankName} · {formatInvoiceMonth(entry.month)} ·{" "}
+												{formatToBRL(entry.total)}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+							</>
+						)}
+					</div>
+				)}
+				{selected && items.length > 0 && (
+					<p className="text-sm font-medium">Despesas e parcelas a pagar</p>
+				)}
+
+				{selected && options.isPending && (
+					<p role="status">Carregando parcelas...</p>
+				)}
+				{selected && options.isError && (
 					<p role="alert">Não foi possível consultar as parcelas.</p>
 				)}
 				{items.map((item) => (
@@ -365,9 +481,12 @@ export function PayInvoiceDialog({
 					)}
 					<Button
 						onClick={() => {
-							if (payments) mutation.mutate(payments);
+							if (selected && payments)
+								mutation.mutate({ id: selected._id, quantities: payments });
 						}}
-						disabled={!payments || options.isError || mutation.isPending}
+						disabled={
+							!selected || !payments || options.isError || mutation.isPending
+						}
 					>
 						{mutation.isPending ? "Pagando..." : "Confirmar pagamento"}
 					</Button>

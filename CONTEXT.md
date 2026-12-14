@@ -54,7 +54,7 @@ A restauração de backup substitui os dados financeiros da conta atual após mo
 
 O dashboard compartilha uma consulta de resumo entre cards e gráficos. Os gráficos de despesas e recebimentos usam séries diárias do mês corrente. O provider do TanStack Query mantém o cache da sessão e das consultas financeiras, e mutações financeiras invalidam as listagens afetadas e o resumo.
 
-Na listagem de despesas mensais, a URL mantém a página, o tamanho da página e o período. A busca por texto usa debounce. Esses parâmetros compõem a chave de consulta. Importações enviam arquivos Excel como `FormData` à API. Os relatórios retornam o PDF e o nome do arquivo para download.
+Na listagem de despesas mensais, a URL mantém a página, o tamanho da página e o período. A busca por texto usa debounce. Esses parâmetros compõem a chave de consulta. A coluna opcional `bank` nas despesas recebe o nome ou apelido cadastrado em Meus bancos. Importações enviam arquivos Excel como `FormData` à API. Os relatórios retornam o PDF e o nome do arquivo para download.
 
 ## Práticas adotadas
 

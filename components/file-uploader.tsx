@@ -23,6 +23,19 @@ interface Props {
 	disabled?: boolean;
 }
 
+export function validateSpreadsheet(
+	file: File,
+	maxSize = 2 * 1024 * 1024,
+): string | null {
+	if (!/\.xlsx$/i.test(file.name)) {
+		return "Selecione um arquivo Excel (.xlsx)";
+	}
+	if (file.size > maxSize) {
+		return `O arquivo deve ter até ${maxSize / (1024 * 1024)} MB`;
+	}
+	return null;
+}
+
 export default function FileUploader({
 	formValue,
 	onFormValueChange,
@@ -31,24 +44,7 @@ export default function FileUploader({
 	maxSize,
 }: Props) {
 	const onFileValidate = React.useCallback(
-		(file: File): string | null => {
-			// Validate file type (only images)
-			if (
-				file.type !==
-					"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" && // .xlsx
-				file.type !== "application/vnd.ms-excel" // .xls
-			) {
-				return "Apenas arquivos Excel (.xlsx, .xls) são permitidos";
-			}
-
-			// Validate file size (max 2MB)
-			const MAX_SIZE = maxSize ?? 2 * 1024 * 1024; // 2MB
-			if (file.size > MAX_SIZE) {
-				return `Arquivo ser menor que ${MAX_SIZE / (1024 * 1024)}MB`;
-			}
-
-			return null;
-		},
+		(file: File) => validateSpreadsheet(file, maxSize),
 		[maxSize],
 	);
 
@@ -65,7 +61,7 @@ export default function FileUploader({
 			onFileValidate={onFileValidate}
 			onFileReject={onFileReject}
 			disabled={disabled}
-			accept=".xlsx, .xls"
+			accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 			maxFiles={maxFiles}
 			className="w-full"
 		>

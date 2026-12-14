@@ -18,7 +18,7 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 
-function InfoTable() {
+export function InfoTable() {
 	const rowsCollumns = [
 		"Coluna",
 		"Descrição",
@@ -72,11 +72,18 @@ function InfoTable() {
 			example: "1, 2, 3, 4, 5, 6, 7...",
 		},
 		{
-			collumn: "amount_per_installments",
+			collumn: "amount_per_installment",
 			description: "Valor de cada parcela",
 			type: "Number",
 			required: "Sim",
 			example: "10, 30, 100, 2000, 24.30...",
+		},
+		{
+			collumn: "bank",
+			description: "Nome ou apelido cadastrado em Meus bancos",
+			type: "String",
+			required: "-",
+			example: "Nubank (deixe em branco para importar sem banco)",
 		},
 	];
 
