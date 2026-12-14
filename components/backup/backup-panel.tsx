@@ -30,6 +30,7 @@ const labels = {
 	incomes: "Recebimentos",
 	recipients: "Destinatários",
 	banks: "Bancos",
+	invoices: "Faturas",
 };
 type Counts = Record<keyof typeof labels, number>;
 const maxFileSize = 4 * 1024 * 1024;
@@ -126,7 +127,7 @@ export default function BackupPanel() {
 					<CardTitle>Exportar backup</CardTitle>
 					<CardDescription>
 						Baixe um CSV com despesas mensais, fixas e planejadas, recebimentos,
-						destinatários, bancos e salário.
+						destinatários, bancos, faturas e salário.
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
@@ -184,7 +185,7 @@ export default function BackupPanel() {
 						<DialogTitle>Substituir os dados da conta?</DialogTitle>
 						<DialogDescription>
 							O Fintrack vai substituir suas despesas, recebimentos,
-							destinatários, bancos e salário pelos dados deste arquivo. Exporte
+							destinatários, bancos, faturas e salário pelos dados deste arquivo. Exporte
 							um backup atual antes de continuar.
 						</DialogDescription>
 					</DialogHeader>
@@ -192,7 +193,7 @@ export default function BackupPanel() {
 						{Object.entries(labels).map(([key, label]) => (
 							<div key={key} className="flex justify-between gap-4">
 								<dt>{label}</dt>
-								<dd>{counts?.[key as keyof Counts]}</dd>
+								<dd>{counts?.[key as keyof Counts] ?? 0}</dd>
 							</div>
 						))}
 					</dl>

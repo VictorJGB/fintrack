@@ -15,6 +15,8 @@ O Fintrack é uma aplicação web de gestão financeira pessoal. A interface re�
 | `/recipients` | Gestão de destinatários associados a despesas. |
 | `/banks` | Cadastro, edição e exclusão de bancos, com busca na BrasilAPI e cadastro manual. |
 | `/backup` | Exporta CSV e permite revisar e restaurar os dados financeiros da conta. |
+| `/invoices` | Cadastro e gestão das faturas abertas por banco. |
+| `/invoices/pending` | Pagamento de faturas fechadas e histórico de pagamentos. |
 | `/reports` | Download de relatórios em PDF de despesas, recebimentos e resumo, com datas conforme a modalidade. |
 
 A interface oferece temas claro, escuro e do sistema. Valores monetários são exibidos em reais e datas são formatadas em português do Brasil nos fluxos financeiros. Os modelos de planilha para importação ficam em [public/sheets](public/sheets).
@@ -45,6 +47,8 @@ O [package.json](package.json) registra as versões e os intervalos declarados. 
 Os componentes interativos consultam e alteram dados com TanStack Query. As ações com `"use server"` usam o [apiFetcher](utils/api.ts) para enviar apenas o cookie de sessão ao backend, sem armazenar as respostas autenticadas em cache. A ação de login grava o cookie `token` por duas horas com `HttpOnly`, `SameSite=Lax` e `Secure` em produção. O layout e as páginas internas consultam a sessão no servidor. Durante o uso, uma sessão inválida redireciona para `/login` e uma falha temporária de verificação preserva a sessão. O logout solicita a revogação ao backend, remove o cookie local e limpa os dados armazenados no cliente.
 
 Despesas mensais podem ser vinculadas a um banco ao cadastrar, editar ou duplicar. A exclusão de um banco desvincula as despesas associadas.
+
+Uma fatura reserva uma parcela de cada despesa selecionada do banco. O fechamento permite abrir a fatura do próximo mês sem marcar parcelas como pagas. No pagamento, o usuário pode adiantar parcelas livres de cada despesa. A lista de pagamento avulso exclui despesas reservadas.
 
 A restauração de backup substitui os dados financeiros da conta atual após mostrar uma prévia das quantidades e pedir confirmação. O limite do arquivo é de 4 MB. Use o CSV original exportado pelo Fintrack para restaurar.
 

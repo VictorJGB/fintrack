@@ -83,6 +83,7 @@ const { default: importIncomes } = await import(
 );
 const { default: getReports } = await import("../actions/reports/get-reports");
 const backupRoute = await import("../app/api/backup/route");
+const invoiceActions = await import("../actions/invoices");
 const { default: getDashboard } = await import(
 	"../actions/dashboard/get-dashboard"
 );
@@ -469,5 +470,73 @@ describe("dashboard", () => {
 		expect(client.getQueryCache().getAll()).toHaveLength(1);
 		expect(fetchMock).not.toHaveBeenCalled();
 		client.clear();
+	});
+});
+
+describe("invoice workflow", () => {
+	test("opens, closes and pays invoices using distinct requests", async () => {
+		respond({ _id: "invoice" }, 201);
+		await invoiceActions.saveInvoice({
+			bankId: "bank",
+			month: "2027-01",
+			expenseIds: ["expense"],
+		});
+		expect(requestedUrl().pathname).toBe("/api/invoices");
+		expect(fetchMock.mock.lastCall[1].method).toBe("POST");
+
+		respond();
+		await invoiceActions.closeInvoice("invoice");
+		expect(requestedUrl().pathname).toBe("/api/invoices/invoice/close");
+		expect(fetchMock.mock.lastCall[1].body).toBeUndefined();
+
+		respond();
+		await invoiceActions.payInvoice("invoice", { expense: 2 });
+		expect(requestedUrl().pathname).toBe("/api/invoices/invoice/payment");
+		expect(JSON.parse(fetchMock.mock.lastCall[1].body)).toEqual({
+			payments: { expense: 2 },
+		});
+	});
+
+	test("separates open invoices from closed invoices and paid history", async () => {
+		const { default: InvoiceList } = await import(
+			"../components/invoices/invoice-list"
+		);
+		const client = new QueryClient();
+		const item = { expenseId: "expense", description: "Compra", amount: 25 };
+		client.setQueryData(
+			["invoices"],
+			["open", "closed", "paid"].map((status) => ({
+				_id: status,
+				status,
+				bankName: status + " bank",
+				month: "2027-01",
+				items: [item],
+				total: 25,
+			})),
+		);
+		const render = (pending) =>
+			renderToStaticMarkup(
+				createElement(
+					QueryClientProvider,
+					{ client },
+					createElement(InvoiceList, { pending }),
+				),
+			);
+		const open = render(false);
+		expect(open).toContain("open bank");
+		expect(open).toContain("Fechar fatura");
+		expect(open).not.toContain("closed bank");
+		const pending = render(true);
+		expect(pending).toContain("closed bank");
+		expect(pending).toContain("paid bank");
+		expect(pending).toContain("Pagar fatura");
+		expect(pending).not.toContain("Fechar fatura");
+		client.clear();
+	});
+
+	test("excludes reserved expenses from the standalone payment action", async () => {
+		respond({ data: [] });
+		await getExpenses(undefined, undefined, undefined, undefined, true);
+		expect(requestedUrl().searchParams.get("unreserved")).toBe("true");
 	});
 });

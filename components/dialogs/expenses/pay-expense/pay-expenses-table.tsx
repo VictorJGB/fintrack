@@ -62,8 +62,8 @@ interface Props {
 export default function PayExpensesTable({ handleDialogClose }: Props) {
 	const queryClient = useQueryClient();
 	const { data, isLoading } = useQuery({
-		queryKey: ["expenses"],
-		queryFn: () => getExpenses(),
+		queryKey: ["expenses", "unreserved"],
+		queryFn: () => getExpenses(undefined, undefined, undefined, undefined, true),
 	});
 
 	const { mutate, isPending: isUpdating } = useMutation({
@@ -102,7 +102,7 @@ export default function PayExpensesTable({ handleDialogClose }: Props) {
 	}
 
 	function handleUpdateExpenses() {
-		mutate(paymentChanges(state));
+		mutate(paymentChanges(state, data?.data));
 	}
 
 	if (isLoading && state.length === 0) return <TableSkeleton rowsNumber={10} />;

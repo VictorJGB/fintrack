@@ -10,13 +10,16 @@ export default async function getExpenses(
 	period?: string,
 	itemsPerPage?: string,
 	search?: string,
+	unreserved = false,
 ): Promise<APIResponse> {
 	const params = new URLSearchParams({
 		page: page ?? "1",
 		period: period ?? "all",
 		items_per_page: itemsPerPage ?? "",
 		search: search ?? "",
-	}).toString();
+	});
+
+	if (unreserved) params.set("unreserved", "true");
 
 	const response = await apiFetcher(`expenses?${params}`, {
 		method: "GET",
